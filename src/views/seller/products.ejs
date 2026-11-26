@@ -1,0 +1,43 @@
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/seller/products">
+    <input name="q" value="<%= q %>" placeholder="<%= tt('Search my products…', 'আমার পণ্য খুঁজুন…') %>">
+    <select name="status" data-autosubmit>
+      <option value=""><%= tt('All statuses', 'সব স্ট্যাটাস') %></option>
+      <% ['active', 'pending', 'draft', 'inactive', 'rejected'].forEach(function (st) { %><option value="<%= st %>" <%= status === st ? 'selected' : '' %>><%= productStatusLabel(st) %></option><% }) %>
+    </select>
+    <button class="btn btn-light btn-sm" type="submit"><%- icon('filter', 'i-sm') %></button>
+  </form>
+  <a class="btn btn-primary" href="/seller/products/new"><%- icon('plus', 'i-sm') %> <%= tt('Add product', 'পণ্য যোগ করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th></th><th><%= tt('Product', 'পণ্য') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th><%= tt('Quick update: price & stock', 'দ্রুত আপডেট: দাম ও স্টক') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (p) { %>
+      <tr>
+        <td class="thumb-cell"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="" width="48" height="48" loading="lazy"></td>
+        <td><a href="/seller/products/<%= p.id %>/edit"><strong><%= L(p, 'name') %></strong></a><small class="muted d-block"><%= p.sku || '' %> · <%= tt(`${p.sold_count} sold`, `${digits(p.sold_count)}টি বিক্রি`) %></small><% if (p.status === 'rejected' && p.review_note) { %><small class="text-danger d-block"><%= p.review_note %></small><% } %></td>
+        <td><span class="pstatus pstatus-<%= p.status %>"><%= productStatusLabel(p.status) %></span></td>
+        <td>
+          <form class="quick-form" method="post" action="/seller/products/<%= p.id %>/quick">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="mini-field"><span>৳</span><input type="number" name="price" value="<%= p.price %>" min="1" step="1" aria-label="<%= tt('Price', 'দাম') %>"></label>
+            <% if (p.has_variants) { %>
+              <a class="small" href="/seller/products/<%= p.id %>/edit#variants"><%= tt(`Stock ${p.qty} (per option)`, `স্টক ${digits(p.qty)} (অপশন অনুযায়ী)`) %></a>
+            <% } else { %>
+              <label class="mini-field <%= p.qty <= 5 ? 'is-low' : '' %>"><span><%= tt('Qty', 'স্টক') %></span><input type="number" name="stock" value="<%= p.qty %>" min="0" step="1" aria-label="<%= tt('Stock', 'স্টক') %>"></label>
+            <% } %>
+            <button class="btn btn-xs btn-dark" type="submit"><%= tt('Save', 'সংরক্ষণ') %></button>
+          </form>
+        </td>
+        <td class="actions">
+          <a class="btn btn-xs btn-light" href="/seller/products/<%= p.id %>/edit"><%- icon('edit', 'i-xs') %></a>
+          <a class="btn btn-xs btn-ghost" href="/p/<%= p.slug %>" target="_blank" rel="noopener"><%- icon('eye', 'i-xs') %></a>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="5"><div class="empty-mini"><p><%= tt('You have not added any products yet.', 'আপনি এখনো কোনো পণ্য যোগ করেননি।') %></p><a class="btn btn-primary btn-sm" href="/seller/products/new"><%= tt('Add your first product', 'প্রথম পণ্য যোগ করুন') %></a></div></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

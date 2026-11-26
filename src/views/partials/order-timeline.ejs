@@ -1,0 +1,23 @@
+<%
+  const flow = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
+  const stepIcons = { pending: 'clock', confirmed: 'check-circle', processing: 'package', shipped: 'truck', delivered: 'home' };
+  const reached = order.status === 'cancelled' ? -1 : flow.indexOf(order.status);
+  const when = {};
+  (order.history || []).forEach(function (hst) { if (!when[hst.status]) when[hst.status] = hst.created_at; });
+%>
+<% if (order.status === 'cancelled') { %>
+  <div class="alert alert-error"><%- icon('x') %> <span><strong><%= tt('This order was cancelled', 'এই অর্ডারটি বাতিল করা হয়েছে') %></strong><% if (when.cancelled) { %> — <%= dateTime(when.cancelled) %><% } %></span></div>
+<% } else { %>
+<ol class="timeline">
+  <% flow.forEach(function (st, i) { %>
+  <li class="<%= i < reached ? 'done' : i === reached ? 'current' : '' %>">
+    <span class="tl-dot"><%- icon(stepIcons[st]) %></span>
+    <span class="tl-label"><%= statusLabel(st) %></span>
+    <% if (when[st]) { %><small><%= dateTime(when[st]) %></small><% } %>
+  </li>
+  <% }) %>
+</ol>
+<% } %>
+<% if (order.courier || order.tracking_code) { %>
+  <p class="courier-info"><%- icon('truck', 'i-sm') %> <%= tt('Courier', 'কুরিয়ার') %>: <strong><%= order.courier || '—' %></strong><% if (order.tracking_code) { %> · <%= tt('Tracking code', 'ট্র্যাকিং কোড') %>: <strong><%= order.tracking_code %></strong><% } %></p>
+<% } %>

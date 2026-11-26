@@ -1,0 +1,20 @@
+<% if (items && items.length) { %>
+<section class="section container reveal" <% if (locals.sid) { %>id="<%= sid %>"<% } %>>
+  <div class="section-head">
+    <div>
+      <h2 class="section-title"><% if (locals.sicon) { %><span class="section-icon"><%- icon(sicon) %></span><% } %><%= stitle %></h2>
+      <% if (locals.ssub) { %><p class="section-sub"><%= ssub %></p><% } %>
+    </div>
+    <div class="section-actions">
+      <% if (locals.slayout === 'scroller') { %>
+        <button type="button" class="scroll-btn" data-scroll="-1" aria-label="<%= tt('Scroll left', 'বামে') %>"><%- icon('chevron-left') %></button>
+        <button type="button" class="scroll-btn" data-scroll="1" aria-label="<%= tt('Scroll right', 'ডানে') %>"><%- icon('chevron-right') %></button>
+      <% } %>
+      <% if (locals.slink) { %><a class="link-more" href="<%= slink %>"><%= tt('View all', 'সব দেখুন') %> <%- icon('arrow-right', 'i-sm') %></a><% } %>
+    </div>
+  </div>
+  <div class="<%= locals.slayout === 'scroller' ? 'scroller' : 'product-grid' %>" <%= locals.slayout === 'scroller' ? 'data-scroller' : '' %>>
+    <% items.forEach(function (p) { %><%- include('product-card', { p }) %><% }) %>
+  </div>
+</section>
+<% } %>

@@ -1,0 +1,26 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/categories"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card form-narrow" method="post" action="<%= cat.id ? '/admin/categories/' + cat.id : '/admin/categories' %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Name (English)', 'নাম (ইংরেজি)') %> *</label><input name="name_en" value="<%= cat.name_en || '' %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('Name (Bangla)', 'নাম (বাংলা)') %> *</label><input name="name_bn" value="<%= cat.name_bn || '' %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('Parent category', 'মূল ক্যাটাগরি') %></label>
+      <select name="parent_id">
+        <option value=""><%= tt('— None (top level) —', '— নেই (প্রধান ক্যাটাগরি) —') %></option>
+        <% parents.forEach(function (c) { %><option value="<%= c.id %>" <%= String(cat.parent_id) === String(c.id) ? 'selected' : '' %>><%= '— '.repeat(c.depth) + L(c, 'name') %></option><% }) %>
+      </select>
+    </div>
+    <div class="field"><label><%= tt('URL slug', 'URL স্লাগ') %></label><input name="slug" value="<%= cat.slug || '' %>" maxlength="80" placeholder="<%= tt('auto from English name', 'ইংরেজি নাম থেকে স্বয়ংক্রিয়') %>"></div>
+    <div class="field"><label><%= tt('Description (English)', 'বিবরণ (ইংরেজি)') %></label><textarea name="description_en" rows="2" maxlength="500"><%= cat.description_en || '' %></textarea></div>
+    <div class="field"><label><%= tt('Description (Bangla)', 'বিবরণ (বাংলা)') %></label><textarea name="description_bn" rows="2" maxlength="500"><%= cat.description_bn || '' %></textarea></div>
+    <div class="field"><label><%= tt('Image / icon', 'ছবি / আইকন') %></label>
+      <% if (cat.image) { %><img src="<%= cat.image %>" alt="" width="64" height="64" class="thumb-preview"><% } %>
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+    </div>
+    <div class="field"><label><%= tt('Sort order', 'ক্রম') %></label><input type="number" name="sort_order" value="<%= cat.sort_order || 0 %>"></div>
+  </div>
+  <label class="switch"><input type="checkbox" name="is_active" value="1" <%= cat.is_active ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Visible in store', 'স্টোরে দৃশ্যমান') %></span></label>
+  <label class="switch"><input type="checkbox" name="is_featured" value="1" <%= cat.is_featured ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Show on homepage (featured)', 'হোমপেজে দেখান (ফিচার্ড)') %></span></label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= tt('Save category', 'ক্যাটাগরি সংরক্ষণ করুন') %></button></div>
+</form>

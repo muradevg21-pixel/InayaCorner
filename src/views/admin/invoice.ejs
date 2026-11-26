@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= tt('Invoice', 'ইনভয়েস') %> <%= order.order_number %></title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/fonts.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/invoice.css?v=<%= assetV %>">
+</head>
+<body>
+<div class="invoice">
+  <header class="inv-head">
+    <img src="<%= s.logo %>" alt="<%= s.site_name %>" width="190" height="52">
+    <div class="inv-title">
+      <h1><%= tt('INVOICE', 'ইনভয়েস') %></h1>
+      <p><strong><%= order.order_number %></strong><br><%= dateTime(order.created_at) %></p>
+    </div>
+  </header>
+  <section class="inv-parties">
+    <div><h3><%= tt('From', 'প্রেরক') %></h3><p><strong><%= s.site_name %></strong><br><%= L(s, 'address') %><br><%= s.phone %> · <%= s.email %></p></div>
+    <div><h3><%= tt('Deliver to', 'প্রাপক') %></h3><p><strong><%= order.customer_name %></strong><br><%= order.customer_phone %><br><%= order.ship_address %>, <%= order.ship_area %>, <%= districtLabel(order.ship_district) %></p></div>
+    <div><h3><%= tt('Payment', 'পেমেন্ট') %></h3><p><%= payMethodLabel(order.payment_method) %><br><strong><%= payStatusLabel(order.payment_status) %></strong><% if (order.payment_mode === 'demo') { %><br>(TEST)<% } %></p></div>
+  </section>
+  <table class="inv-table">
+    <thead><tr><th>#</th><th><%= tt('Item', 'পণ্য') %></th><th class="num"><%= tt('Price', 'দাম') %></th><th class="num"><%= tt('Qty', 'পরিমাণ') %></th><th class="num"><%= tt('Total', 'মোট') %></th></tr></thead>
+    <tbody>
+      <% order.items.forEach(function (it, i) { %>
+      <tr><td><%= digits(i + 1) %></td><td><%= L(it, 'name') %><% if (it.variant_label) { %><br><small><%= it.variant_label %></small><% } %></td><td class="num"><%= money(it.unit_price) %></td><td class="num"><%= digits(it.quantity) %></td><td class="num"><%= money(it.line_total) %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <table class="inv-totals">
+    <tr><td><%= tt('Subtotal', 'সাবটোটাল') %></td><td><%= money(order.subtotal) %></td></tr>
+    <tr><td><%= tt('Delivery', 'ডেলিভারি') %></td><td><%= money(order.shipping_fee) %></td></tr>
+    <% if (order.discount) { %><tr><td><%= tt('Discount', 'ছাড়') %> (<%= order.coupon_code %>)</td><td>−<%= money(order.discount) %></td></tr><% } %>
+    <% if (order.points_discount) { %><tr><td><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></td><td>−<%= money(order.points_discount) %></td></tr><% } %>
+    <tr class="grand"><td><%= order.payment_method === 'cod' && order.payment_status !== 'paid' ? tt('Amount to collect', 'সংগ্রহযোগ্য পরিমাণ') : tt('Total', 'সর্বমোট') %></td><td><%= money(order.total) %></td></tr>
+  </table>
+  <footer class="inv-foot">
+    <p><%= tt('Thank you for shopping with InayaCorner!', 'InayaCorner থেকে কেনাকাটার জন্য ধন্যবাদ!') %> · WhatsApp <%= s.whatsapp %></p>
+    <p class="tagline">“<%= s.tagline_bn %>”</p>
+  </footer>
+  <button class="print-btn" type="button" data-print><%= tt('Print', 'প্রিন্ট') %></button>
+</div>
+<script src="/js/invoice.js?v=<%= assetV %>" defer></script>
+</body>
+</html>

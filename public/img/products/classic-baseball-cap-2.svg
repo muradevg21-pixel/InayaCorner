@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><radialGradient id="bg243" cx=".3" cy=".25" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbeef4"/></radialGradient></defs>
+      <rect width="800" height="800" fill="url(#bg243)"/>
+      <path d="M0 610 Q200 540 400 600 T800 580 L800 800 L0 800 Z" fill="#fbecf3"/>
+      <circle cx="660" cy="150" r="90" fill="#f9e4ed"/><circle cx="120" cy="250" r="46" fill="#f9c4d9" opacity=".5"/><g transform="rotate(-5 400 420) translate(0 -6)"><ellipse cx="430" cy="560" rx="260" ry="16" fill="#000" opacity=".07"/>
+    <path d="M216 486 Q226 298 400 288 Q566 288 594 452 L594 486 Z" fill="#1E1B22"/>
+    <path d="M400 290 Q330 380 300 486 M400 290 Q472 380 492 486" fill="none" stroke="#1a171d" stroke-width="4"/>
+    <path d="M560 470 Q700 466 712 522 Q650 548 540 524 Z" fill="#1a181e"/>
+    <rect x="214" y="472" width="382" height="22" rx="8" fill="#000000"/>
+    <ellipse cx="400" cy="292" rx="20" ry="8" fill="#18161b"/>
+    <path d="M430 419.4 C388.4 393.4 406.6 363.5 430 384.3 C453.4 363.5 471.6 393.4 430 419.4Z" fill="#FFFFFF"/>
+    <circle cx="320" cy="360" r="6" fill="#18161b"/><circle cx="490" cy="350" r="6" fill="#18161b"/>
+    <path d="M260 420 Q280 340 340 310" fill="none" stroke="#fff" stroke-width="8" opacity=".2" stroke-linecap="round"/></g></svg>

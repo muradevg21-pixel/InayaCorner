@@ -1,0 +1,25 @@
+<div class="page-actions">
+  <p class="muted"><%= tt('Time-limited discounts with a live countdown on the homepage.', 'হোমপেজে লাইভ কাউন্টডাউনসহ নির্দিষ্ট সময়ের ছাড়।') %></p>
+  <a class="btn btn-primary" href="/admin/flash-sales/new"><%- icon('plus', 'i-sm') %> <%= tt('Create flash sale', 'ফ্ল্যাশ সেল তৈরি করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Title', 'শিরোনাম') %></th><th><%= tt('Schedule (Bangladesh time)', 'সময়সূচি (বাংলাদেশ সময়)') %></th><th class="num"><%= tt('Products', 'পণ্য') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (f) {
+      const state = !f.is_active ? 'off' : f.ends_at <= now ? 'ended' : f.starts_at > now ? 'scheduled' : 'running'; %>
+      <tr>
+        <td><strong><%= L(f, 'title') %></strong><% if (f.is_demo) { %> <span class="badge badge-warning badge-xs">DEMO</span><% } %></td>
+        <td class="small"><%= dateTime(f.starts_at) %> → <%= dateTime(f.ends_at) %></td>
+        <td class="num"><%= digits(f.items) %></td>
+        <td><span class="badge <%= { running: 'badge-success', scheduled: 'badge-info', ended: 'badge-muted', off: 'badge-muted' }[state] %>"><%= { running: tt('Running', 'চলছে'), scheduled: tt('Scheduled', 'নির্ধারিত'), ended: tt('Ended', 'শেষ'), off: tt('Inactive', 'নিষ্ক্রিয়') }[state] %></span></td>
+        <td class="actions">
+          <a class="btn btn-xs btn-light" href="/admin/flash-sales/<%= f.id %>/edit"><%- icon('edit', 'i-xs') %> <%= tt('Manage', 'পরিচালনা') %></a>
+          <form method="post" action="/admin/flash-sales/<%= f.id %>/delete" data-confirm="<%= tt('Delete this flash sale?', 'ফ্ল্যাশ সেলটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="5" class="muted"><%= tt('No flash sales yet.', 'এখনো কোনো ফ্ল্যাশ সেল নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>

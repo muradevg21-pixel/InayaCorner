@@ -1,0 +1,30 @@
+<div class="page-actions">
+  <p class="muted"><%- icon('crown', 'i-sm') %> <%= tt('Only the Owner can create admins, assign permissions or remove access.', 'শুধুমাত্র মালিক অ্যাডমিন তৈরি, অনুমতি নির্ধারণ বা অ্যাক্সেস সরাতে পারেন।') %></p>
+  <a class="btn btn-primary" href="/admin/admins/new"><%- icon('plus', 'i-sm') %> <%= tt('Create admin', 'অ্যাডমিন তৈরি করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Name', 'নাম') %></th><th><%= tt('Role', 'ভূমিকা') %></th><th><%= tt('Permissions', 'অনুমতি') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (u) { %>
+      <tr>
+        <td><strong><%= u.name %></strong><% if (u.is_demo) { %> <span class="badge badge-warning badge-xs">DEMO</span><% } %><small class="muted d-block"><%= u.email %><%= u.last_login_at ? ' · ' + tt('last login', 'সর্বশেষ লগইন') + ' ' + dateTime(u.last_login_at) : '' %></small></td>
+        <td><span class="role-badge role-<%= u.role %>"><%= roleLabel(u.role) %></span></td>
+        <td class="perm-cell">
+          <% if (u.role === 'owner') { %><span class="badge badge-dark badge-xs"><%= tt('Full control', 'সম্পূর্ণ নিয়ন্ত্রণ') %></span>
+          <% } else if (!u.perms.length) { %><span class="muted small"><%= tt('Dashboard only', 'শুধু ড্যাশবোর্ড') %></span>
+          <% } else { u.perms.forEach(function (pk) { %><span class="badge badge-muted badge-xs"><%= tt(PERMISSIONS[pk][0], PERMISSIONS[pk][1]) %></span> <% }) } %>
+        </td>
+        <td><span class="badge <%= u.status === 'active' ? 'badge-success' : 'badge-danger' %>"><%= u.status === 'active' ? tt('Active', 'সক্রিয়') : tt('Blocked', 'ব্লকড') %></span></td>
+        <td class="actions">
+          <% if (u.role === 'admin') { %>
+            <a class="btn btn-xs btn-light" href="/admin/admins/<%= u.id %>/edit"><%- icon('edit', 'i-xs') %> <%= tt('Permissions', 'অনুমতি') %></a>
+            <form method="post" action="/admin/admins/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= u.status === 'active' ? 'blocked' : 'active' %>"><button class="btn btn-xs btn-ghost" type="submit"><%= u.status === 'active' ? tt('Block', 'ব্লক') : tt('Unblock', 'আনব্লক') %></button></form>
+            <form method="post" action="/admin/admins/<%= u.id %>/delete" data-confirm="<%= tt('Remove this admin permanently?', 'এই অ্যাডমিনকে স্থায়ীভাবে সরাবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+          <% } else { %><span class="muted small"><%= tt('You', 'আপনি') %></span><% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>

@@ -1,0 +1,7 @@
+<% if (s.ga_measurement_id) { %>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<%= s.ga_measurement_id %>" nonce="<%= nonce %>"></script>
+<script nonce="<%= nonce %>">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',<%- JSON.stringify(s.ga_measurement_id) %>);</script>
+<% } %>
+<% if (s.facebook_pixel_id) { %>
+<script nonce="<%= nonce %>">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',<%- JSON.stringify(s.facebook_pixel_id) %>);fbq('track','PageView');</script>
+<% } %>

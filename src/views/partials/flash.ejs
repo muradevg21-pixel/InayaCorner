@@ -1,0 +1,11 @@
+<% if (flashes && flashes.length) { %>
+<div class="flash-stack container">
+  <% flashes.forEach(function (f) { %>
+  <div class="alert alert-<%= f.type === 'error' ? 'error' : f.type === 'success' ? 'success' : 'info' %>" role="<%= f.type === 'error' ? 'alert' : 'status' %>" data-autoclose>
+    <%- icon(f.type === 'error' ? 'alert' : f.type === 'success' ? 'check-circle' : 'info') %>
+    <span><%= f.message %></span>
+    <button type="button" class="alert-close" aria-label="<%= tt('Close', 'বন্ধ করুন') %>" data-dismiss><%- icon('x') %></button>
+  </div>
+  <% }) %>
+</div>
+<% } %>

@@ -1,0 +1,27 @@
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/admin/customers">
+    <input name="q" value="<%= q %>" placeholder="<%= tt('Name, phone or email…', 'নাম, ফোন বা ইমেইল…') %>">
+    <button class="btn btn-light btn-sm" type="submit"><%- icon('search', 'i-sm') %></button>
+  </form>
+  <span class="muted"><%= tt(`${pg.total} customers`, `${digits(pg.total)} জন কাস্টমার`) %></span>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Customer', 'কাস্টমার') %></th><th class="num"><%= tt('Orders', 'অর্ডার') %></th><th class="num"><%= tt('Spent', 'খরচ') %></th><th class="num"><%= tt('Points', 'পয়েন্ট') %></th><th><%= tt('Joined', 'যোগদান') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (c) { %>
+      <tr>
+        <td><a href="/admin/customers/<%= c.id %>"><strong><%= c.name %></strong></a><% if (c.is_demo) { %> <span class="badge badge-warning badge-xs">DEMO</span><% } %><small class="muted d-block"><%= c.phone || '' %><%= c.email ? ' · ' + c.email : '' %></small></td>
+        <td class="num"><%= digits(c.orders) %></td>
+        <td class="num"><%= money(c.spent) %></td>
+        <td class="num"><%= digits(c.loyalty_points) %></td>
+        <td><%= date(c.created_at) %></td>
+        <td><span class="badge <%= c.status === 'active' ? 'badge-success' : 'badge-danger' %>"><%= c.status === 'active' ? tt('Active', 'সক্রিয়') : tt('Blocked', 'ব্লকড') %></span></td>
+        <td><a class="btn btn-xs btn-light" href="/admin/customers/<%= c.id %>"><%= tt('View', 'দেখুন') %></a></td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="7" class="muted"><%= tt('No customers found.', 'কোনো কাস্টমার পাওয়া যায়নি।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

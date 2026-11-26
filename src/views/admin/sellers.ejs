@@ -1,0 +1,33 @@
+<div class="page-actions">
+  <p class="muted"><%- icon('lock', 'i-sm') %> <%= tt('Seller accounts can only be created here — public sign-up is for customers only.', 'সেলার অ্যাকাউন্ট শুধু এখান থেকেই তৈরি করা যায় — পাবলিক সাইন-আপ শুধু কাস্টমারদের জন্য।') %></p>
+  <a class="btn btn-primary" href="/admin/sellers/new"><%- icon('plus', 'i-sm') %> <%= tt('Create seller', 'সেলার তৈরি করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Shop', 'শপ') %></th><th><%= tt('Account', 'অ্যাকাউন্ট') %></th><th class="num"><%= tt('Products', 'পণ্য') %></th><th class="num"><%= tt('Delivered sales', 'ডেলিভারিকৃত বিক্রি') %></th><th class="num"><%= tt('Commission', 'কমিশন') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (sl) { %>
+      <tr>
+        <td><a href="/store/<%= sl.shop_slug %>" target="_blank" rel="noopener"><strong><%= sl.shop_name %></strong></a><% if (sl.is_official) { %> <span class="badge badge-pink badge-xs"><%= tt('Official', 'অফিসিয়াল') %></span><% } %><% if (sl.is_demo) { %> <span class="badge badge-warning badge-xs">DEMO</span><% } %></td>
+        <td><%= sl.name %><small class="muted d-block"><%= sl.email %><%= sl.phone ? ' · ' + sl.phone : '' %></small></td>
+        <td class="num"><%= digits(sl.products) %></td>
+        <td class="num"><%= money(sl.sales) %></td>
+        <td class="num"><%= sl.is_official ? '—' : digits(sl.commission_rate) + '%' %></td>
+        <td><span class="badge <%= sl.status === 'active' ? 'badge-success' : 'badge-muted' %>"><%= sl.status === 'active' ? tt('Active', 'সক্রিয়') : tt('Suspended', 'স্থগিত') %></span></td>
+        <td class="actions">
+          <% if (sl.role === 'seller') { %>
+            <a class="btn btn-xs btn-light" href="/admin/sellers/<%= sl.user_id %>/edit"><%- icon('edit', 'i-xs') %></a>
+            <form method="post" action="/admin/sellers/<%= sl.user_id %>/status" data-confirm="<%= sl.status === 'active' ? tt('Suspend this seller? Their products will be hidden.', 'এই সেলারকে স্থগিত করবেন? তার পণ্য লুকানো হবে।') : tt('Activate this seller?', 'এই সেলারকে সক্রিয় করবেন?') %>">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= sl.status === 'active' ? 'suspended' : 'active' %>">
+              <button class="btn btn-xs <%= sl.status === 'active' ? 'btn-ghost' : 'btn-success' %>" type="submit"><%= sl.status === 'active' ? tt('Suspend', 'স্থগিত') : tt('Activate', 'সক্রিয়') %></button>
+            </form>
+            <form method="post" action="/admin/sellers/<%= sl.user_id %>/delete" data-confirm="<%= tt('Delete this seller account? (Sellers with orders are suspended instead.)', 'এই সেলার অ্যাকাউন্ট মুছবেন? (অর্ডার থাকলে স্থগিত করা হবে।)') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+          <% } else { %>
+            <span class="muted small"><%- icon('crown', 'i-xs') %> <%= tt('Owner’s store', 'মালিকের স্টোর') %></span>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>

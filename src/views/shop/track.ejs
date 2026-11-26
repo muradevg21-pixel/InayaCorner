@@ -1,0 +1,39 @@
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><span aria-current="page"><%= tt('Track order', 'অর্ডার ট্র্যাক') %></span></nav>
+</div>
+<div class="container narrow">
+  <div class="card track-card">
+    <div class="track-head">
+      <span class="track-icon"><%- icon('truck') %></span>
+      <div>
+        <h1 class="page-title"><%= tt('Track your order', 'আপনার অর্ডার ট্র্যাক করুন') %></h1>
+        <p class="page-sub"><%= tt('Enter your order number and the mobile number used for the order.', 'অর্ডার নম্বর এবং অর্ডারে ব্যবহৃত মোবাইল নম্বর দিন।') %></p>
+      </div>
+    </div>
+    <form method="get" action="/track" class="track-form">
+      <div class="field"><label for="t-order"><%= tt('Order number', 'অর্ডার নম্বর') %></label><input id="t-order" name="order" value="<%= number %>" placeholder="IC-261127-AB12" required maxlength="40" class="mono"></div>
+      <div class="field"><label for="t-phone"><%= tt('Mobile number', 'মোবাইল নম্বর') %></label><input id="t-phone" name="phone" value="<%= phone %>" placeholder="01XXXXXXXXX" inputmode="tel" maxlength="20" <%= order ? '' : 'required' %>></div>
+      <button type="submit" class="btn btn-primary"><%- icon('search', 'i-sm') %> <%= tt('Track', 'ট্র্যাক করুন') %></button>
+    </form>
+    <% if (notFound) { %><div class="alert alert-error"><%- icon('alert') %> <span><%= tt('No order matches that order number and mobile number.', 'এই অর্ডার নম্বর ও মোবাইল নম্বরের সাথে কোনো অর্ডার মেলেনি।') %></span></div><% } %>
+  </div>
+
+  <% if (order) { %>
+  <div class="card">
+    <div class="page-title-row">
+      <div>
+        <h2 class="card-title"><%= tt('Order', 'অর্ডার') %> <span class="mono"><%= order.order_number %></span></h2>
+        <p class="muted"><%= dateTime(order.created_at) %> · <%= digits(order.items.length) %> <%= tt('item(s)', 'টি পণ্য') %> · <%= money(order.total) %></p>
+      </div>
+      <span class="status-pill status-<%= order.status %>"><%= statusLabel(order.status) %></span>
+    </div>
+    <%- include('partials/order-timeline', { order }) %>
+    <ul class="order-items compact">
+      <% order.items.forEach(function (it) { %>
+      <li><img src="<%= it.image || '/img/placeholder.svg' %>" alt="" width="48" height="48"><span class="oi-name"><%= L(it, 'name') %><% if (it.variant_label) { %><small><%= it.variant_label %></small><% } %></span><span class="oi-qty">× <%= digits(it.quantity) %></span></li>
+      <% }) %>
+    </ul>
+    <p class="muted"><%= tt('Payment', 'পেমেন্ট') %>: <%= payMethodLabel(order.payment_method) %> — <strong><%= payStatusLabel(order.payment_status) %></strong></p>
+  </div>
+  <% } %>
+</div>

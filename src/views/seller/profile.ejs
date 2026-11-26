@@ -1,0 +1,21 @@
+<div class="dash-grid">
+  <form class="card" method="post" action="/seller/profile" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="card-title"><%= tt('Shop profile', 'শপ প্রোফাইল') %></h2>
+    <div class="field"><label><%= tt('Shop name', 'শপের নাম') %></label><input name="shop_name" value="<%= profile.shop_name %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('About your shop (English)', 'আপনার শপ সম্পর্কে (ইংরেজি)') %></label><textarea name="description_en" rows="3" maxlength="1000"><%= profile.description_en || '' %></textarea></div>
+    <div class="field"><label><%= tt('About your shop (Bangla)', 'আপনার শপ সম্পর্কে (বাংলা)') %></label><textarea name="description_bn" rows="3" maxlength="1000"><%= profile.description_bn || '' %></textarea></div>
+    <div class="field"><label><%= tt('Shop logo', 'শপ লোগো') %></label><% if (profile.logo) { %><img src="<%= profile.logo %>" alt="" width="64" height="64" class="thumb-preview"><% } %><input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="field"><label><%= tt('Contact mobile', 'যোগাযোগের মোবাইল') %></label><input name="phone" value="<%= user.phone || '' %>" inputmode="tel" maxlength="20"></div>
+    <p class="muted small"><%= tt('Store link', 'স্টোর লিংক') %>: <a href="/store/<%= profile.shop_slug %>" target="_blank" rel="noopener">/store/<%= profile.shop_slug %></a> · <%= tt('Commission', 'কমিশন') %>: <%= digits(profile.commission_rate) %>%</p>
+    <button class="btn btn-primary" type="submit"><%= tt('Save profile', 'প্রোফাইল সংরক্ষণ করুন') %></button>
+  </form>
+  <form class="card" method="post" action="/seller/password">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="card-title"><%= tt('Change password', 'পাসওয়ার্ড পরিবর্তন') %></h2>
+    <div class="field"><label><%= tt('Current password', 'বর্তমান পাসওয়ার্ড') %></label><input type="password" name="current" required autocomplete="current-password"></div>
+    <div class="field"><label><%= tt('New password', 'নতুন পাসওয়ার্ড') %></label><input type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+    <div class="field"><label><%= tt('Confirm new password', 'নতুন পাসওয়ার্ড নিশ্চিত করুন') %></label><input type="password" name="password_confirm" required minlength="8" autocomplete="new-password"></div>
+    <button class="btn btn-primary" type="submit"><%= tt('Update password', 'পাসওয়ার্ড আপডেট করুন') %></button>
+  </form>
+</div>

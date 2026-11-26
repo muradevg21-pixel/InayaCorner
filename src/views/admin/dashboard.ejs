@@ -1,0 +1,84 @@
+<%
+  const byDay = {}; daily.forEach(function (d) { byDay[d.d] = d; });
+  const series = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = new Date(Date.now() + 6 * 3600 * 1000 - i * 86400000).toISOString().slice(0, 10);
+    const row = byDay[dt] || { total: 0, orders: 0 };
+    series.push({ label: digits(dt.slice(8, 10)), value: Math.round(row.total || 0), title: dt + ' — ' + money(row.total || 0) + ' (' + (row.orders || 0) + ')' });
+  }
+  const statuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
+  const totalOrders = statuses.reduce(function (a, s2) { return a + (byStatus[s2] || 0); }, 0);
+%>
+<div class="welcome-card welcome-dark">
+  <div>
+    <h2><%= tt(`Welcome, ${user.name.split(' ')[0]}!`, `স্বাগতম, ${user.name.split(' ')[0]}!`) %></h2>
+    <p><%= tt('Here is what is happening in your store today.', 'আজ আপনার স্টোরে যা ঘটছে তার এক নজর।') %></p>
+  </div>
+  <div class="btn-row">
+    <% if (can('products')) { %><a class="btn btn-primary btn-sm" href="/admin/products/new"><%- icon('plus', 'i-sm') %> <%= tt('Add product', 'পণ্য যোগ করুন') %></a><% } %>
+    <% if (can('orders')) { %><a class="btn btn-light btn-sm" href="/admin/orders?status=pending"><%- icon('package', 'i-sm') %> <%= tt('Pending orders', 'অপেক্ষমাণ অর্ডার') %> (<%= digits(adminCounts.pendingOrders) %>)</a><% } %>
+  </div>
+</div>
+
+<div class="stat-grid stat-grid-4">
+  <div class="stat"><span class="stat-icon"><%- icon('cash') %></span><span><small><%= tt("Today's sales", 'আজকের বিক্রি') %></small><strong><%= money(stats.todayRevenue) %></strong><em><%= tt(`${stats.todayOrders} orders`, `${digits(stats.todayOrders)}টি অর্ডার`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('chart') %></span><span><small><%= tt('This month', 'এই মাসে') %></small><strong><%= money(stats.monthRevenue) %></strong><em><%= tt(`${stats.monthOrders} orders`, `${digits(stats.monthOrders)}টি অর্ডার`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('users') %></span><span><small><%= tt('Customers', 'কাস্টমার') %></small><strong><%= digits(stats.customers) %></strong><em><%= tt(`${stats.sellers} sellers`, `${digits(stats.sellers)} জন সেলার`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('tag') %></span><span><small><%= tt('Active products', 'সক্রিয় পণ্য') %></small><strong><%= digits(stats.products) %></strong><em><% if (stats.lowStock) { %><a href="/admin/stock?low=1" class="text-danger"><%= tt(`${stats.lowStock} low in stock`, `${digits(stats.lowStock)}টির স্টক কম`) %></a><% } else { %><%= tt('Stock healthy', 'স্টক ঠিক আছে') %><% } %></em></span></div>
+</div>
+
+<% const tasks = [
+  [adminCounts.pendingOrders, tt('orders waiting for confirmation', 'টি অর্ডার নিশ্চিতকরণের অপেক্ষায়'), '/admin/orders?status=pending', 'orders'],
+  [adminCounts.pendingPayments, tt('manual payments to verify', 'টি ম্যানুয়াল পেমেন্ট যাচাই বাকি'), '/admin/orders?pay=pending', 'orders'],
+  [adminCounts.pendingProducts, tt('seller products waiting for approval', 'টি সেলার পণ্য অনুমোদনের অপেক্ষায়'), '/admin/products?status=pending', 'products'],
+  [adminCounts.pendingReviews, tt('reviews to moderate', 'টি রিভিউ যাচাই বাকি'), '/admin/reviews?status=pending', 'reviews'],
+  [adminCounts.unreadMessages, tt('unread customer messages', 'টি অপঠিত বার্তা'), '/admin/messages', 'content'],
+].filter(function (t) { return t[0] && can(t[3]); }); %>
+<% if (tasks.length) { %>
+<div class="task-list">
+  <% tasks.forEach(function (t) { %><a class="task" href="<%= t[2] %>"><b><%= digits(t[0]) %></b> <%= t[1] %> <%- icon('arrow-right', 'i-sm') %></a><% }) %>
+</div>
+<% } %>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title"><%= tt('Sales — last 14 days', 'বিক্রি — গত ১৪ দিন') %></h2><% if (can('reports')) { %><a class="link-more" href="/admin/reports"><%= tt('Reports', 'রিপোর্ট') %></a><% } %></div>
+    <%- include('partials/bar-chart', { series, chartLabel: tt('Daily sales', 'দৈনিক বিক্রি') }) %>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Orders by status', 'স্ট্যাটাস অনুযায়ী অর্ডার') %></h2>
+    <ul class="status-bars">
+      <% statuses.forEach(function (st) { const n = byStatus[st] || 0; %>
+        <li><a href="/admin/orders?status=<%= st %>"><span class="status-pill status-<%= st %>"><%= statusLabel(st) %></span></a><span class="bar"><span style="width: <%= totalOrders ? Math.round(n / totalOrders * 100) : 0 %>%"></span></span><strong><%= digits(n) %></strong></li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title"><%= tt('Recent orders', 'সাম্প্রতিক অর্ডার') %></h2><% if (can('orders')) { %><a class="link-more" href="/admin/orders"><%= tt('View all', 'সব দেখুন') %></a><% } %></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th><%= tt('Order', 'অর্ডার') %></th><th><%= tt('Customer', 'কাস্টমার') %></th><th><%= tt('Total', 'মোট') %></th><th><%= tt('Status', 'অবস্থা') %></th></tr></thead>
+      <tbody>
+        <% recent.forEach(function (o) { %>
+        <tr>
+          <td><% if (can('orders')) { %><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a><% } else { %><span class="mono"><%= o.order_number %></span><% } %><small class="muted d-block"><%= dateTime(o.created_at) %></small></td>
+          <td><%= o.customer_name %><small class="muted d-block"><%= districtLabel(o.ship_district) %></small></td>
+          <td><%= money(o.total) %><small class="muted d-block"><%= payMethodLabel(o.payment_method) %></small></td>
+          <td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+        </tr>
+        <% }) %>
+        <% if (!recent.length) { %><tr><td colspan="4" class="muted"><%= tt('No orders yet.', 'এখনো কোনো অর্ডার নেই।') %></td></tr><% } %>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Top products (30 days)', 'শীর্ষ পণ্য (৩০ দিন)') %></h2>
+    <ol class="rank-list">
+      <% top.forEach(function (t) { %><li><span><%= L(t, 'name') %></span><small><%= tt(`${t.qty} sold`, `${digits(t.qty)}টি বিক্রি`) %> · <%= money(t.total) %></small></li><% }) %>
+      <% if (!top.length) { %><li class="muted"><%= tt('No sales yet.', 'এখনো কোনো বিক্রি নেই।') %></li><% } %>
+    </ol>
+    <p class="muted small"><%= tt('Newsletter subscribers', 'নিউজলেটার সাবস্ক্রাইবার') %>: <strong><%= digits(stats.subscribers) %></strong></p>
+  </section>
+</div>

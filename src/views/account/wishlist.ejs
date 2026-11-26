@@ -1,0 +1,17 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <h1 class="page-title"><%= tt('My wishlist', 'আমার উইশলিস্ট') %> <small class="muted">(<%= digits(items.length) %>)</small></h1>
+    <% if (!items.length) { %>
+      <div class="empty-state small">
+        <span class="empty-icon"><%- icon('heart') %></span>
+        <p><%= tt('Save your favourite products here by tapping the heart icon.', 'হার্ট আইকনে চাপ দিয়ে পছন্দের পণ্য এখানে সংরক্ষণ করুন।') %></p>
+        <a class="btn btn-primary" href="/shop"><%= tt('Discover products', 'পণ্য দেখুন') %></a>
+      </div>
+    <% } else { %>
+      <div class="product-grid product-grid-3">
+        <% items.forEach(function (p) { %><%- include('partials/product-card', { p }) %><% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>

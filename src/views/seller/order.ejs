@@ -1,0 +1,31 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/seller/orders"><%- icon('chevron-left', 'i-sm') %> <%= tt('All orders', 'সব অর্ডার') %></a></div>
+<div class="dash-grid dash-grid-wide">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title mono"><%= o.order_number %></h2><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></div>
+    <p class="muted"><%= dateTime(o.created_at) %> · <%= payMethodLabel(o.payment_method) %> — <%= payStatusLabel(o.payment_status) %></p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th></th><th><%= tt('Your item', 'আপনার পণ্য') %></th><th class="num"><%= tt('Price', 'দাম') %></th><th class="num"><%= tt('Qty', 'পরিমাণ') %></th><th class="num"><%= tt('Total', 'মোট') %></th><th class="num"><%= tt('You earn', 'আপনার আয়') %></th></tr></thead>
+      <tbody>
+        <% items.forEach(function (it) { %>
+        <tr>
+          <td class="thumb-cell"><img src="<%= it.image || '/img/placeholder.svg' %>" alt="" width="44" height="44"></td>
+          <td><%= L(it, 'name') %><% if (it.variant_label) { %><small class="muted d-block"><%= it.variant_label %></small><% } %></td>
+          <td class="num"><%= money(it.unit_price) %></td>
+          <td class="num"><%= digits(it.quantity) %></td>
+          <td class="num"><%= money(it.line_total) %></td>
+          <td class="num"><%= money(it.line_total * (100 - it.commission_rate) / 100) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Delivery', 'ডেলিভারি') %></h2>
+    <p><strong><%= o.customer_name %></strong><br><%= o.ship_area %>, <%= districtLabel(o.ship_district) %></p>
+    <p class="hint"><%- icon('lock', 'i-xs') %> <%= tt('Customer phone and full address are only visible to InayaCorner staff.', 'কাস্টমারের ফোন ও পূর্ণ ঠিকানা শুধু InayaCorner স্টাফরা দেখতে পারেন।') %></p>
+    <h3 class="sub-title"><%= tt('Progress', 'অগ্রগতি') %></h3>
+    <ul class="history-list">
+      <% history.forEach(function (hst) { %><li><span class="status-pill status-<%= hst.status %>"><%= statusLabel(hst.status) %></span><small class="muted"><%= dateTime(hst.created_at) %></small></li><% }) %>
+    </ul>
+  </section>
+</div>

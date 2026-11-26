@@ -1,0 +1,52 @@
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/admin/products">
+    <input name="q" value="<%= f.q %>" placeholder="<%= tt('Search name or SKU…', 'নাম বা SKU খুঁজুন…') %>" aria-label="<%= tt('Search', 'খুঁজুন') %>">
+    <select name="status" data-autosubmit aria-label="<%= tt('Status', 'স্ট্যাটাস') %>">
+      <option value=""><%= tt('All statuses', 'সব স্ট্যাটাস') %></option>
+      <% ['pending', 'active', 'inactive', 'draft', 'rejected'].forEach(function (st) { %><option value="<%= st %>" <%= f.status === st ? 'selected' : '' %>><%= productStatusLabel(st) %></option><% }) %>
+    </select>
+    <select name="seller" data-autosubmit aria-label="<%= tt('Shop', 'শপ') %>">
+      <option value=""><%= tt('All shops', 'সব শপ') %></option>
+      <% shops.forEach(function (sh) { %><option value="<%= sh.id %>" <%= f.seller === sh.id ? 'selected' : '' %>><%= sh.shop_name %></option><% }) %>
+    </select>
+    <select name="cat" data-autosubmit aria-label="<%= tt('Category', 'ক্যাটাগরি') %>">
+      <option value=""><%= tt('All categories', 'সব ক্যাটাগরি') %></option>
+      <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= f.cat === c.id ? 'selected' : '' %>><%= '— '.repeat(c.depth) + L(c, 'name') %></option><% }) %>
+    </select>
+    <button class="btn btn-light btn-sm" type="submit"><%- icon('filter', 'i-sm') %> <%= tt('Filter', 'ফিল্টার') %></button>
+  </form>
+  <a class="btn btn-light" href="/admin/stock"><%- icon('edit', 'i-sm') %> <%= tt('Edit prices', 'দাম পরিবর্তন') %></a>
+  <a class="btn btn-primary" href="/admin/products/new"><%- icon('plus', 'i-sm') %> <%= tt('Add product', 'পণ্য যোগ করুন') %></a>
+</div>
+
+<div class="card">
+  <p class="muted small"><%= tt(`${pg.total} products`, `${digits(pg.total)}টি পণ্য`) %></p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th></th><th><%= tt('Product', 'পণ্য') %></th><th><%= tt('Shop', 'শপ') %></th><th class="num"><%= tt('Price', 'দাম') %></th><th class="num"><%= tt('Stock', 'স্টক') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (p) { %>
+      <tr>
+        <td class="thumb-cell"><img src="<%= p.image || '/img/placeholder.svg' %>" alt="" width="48" height="48" loading="lazy"></td>
+        <td>
+          <a href="/admin/products/<%= p.id %>/edit"><strong><%= L(p, 'name') %></strong></a>
+          <small class="muted d-block"><%= L({ name_en: p.cat_en, name_bn: p.cat_bn }, 'name') %><%= p.sku ? ' · ' + p.sku : '' %><%= p.is_featured ? ' · ★' : '' %><%= p.is_trending ? ' · 🔥' : '' %></small>
+        </td>
+        <td><%= p.shop_name %></td>
+        <td class="num"><%= money(p.price) %><% if (p.compare_price) { %><small class="muted d-block"><del><%= money(p.compare_price) %></del></small><% } %></td>
+        <td class="num <%= p.qty <= 5 ? 'text-danger' : '' %>"><%= digits(p.qty) %></td>
+        <td><span class="pstatus pstatus-<%= p.status %>"><%= productStatusLabel(p.status) %></span></td>
+        <td class="actions">
+          <% if (p.status === 'pending') { %>
+            <form method="post" action="/admin/products/<%= p.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="active"><button class="btn btn-xs btn-success" type="submit"><%- icon('check', 'i-xs') %> <%= tt('Approve', 'অনুমোদন') %></button></form>
+            <form method="post" action="/admin/products/<%= p.id %>/status" data-prompt="<%= tt('Reason for rejection (shown to the seller):', 'বাতিলের কারণ (সেলার দেখতে পাবেন):') %>" data-prompt-field="note"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="rejected"><input type="hidden" name="note" value=""><button class="btn btn-xs btn-ghost text-danger" type="submit"><%= tt('Reject', 'বাতিল') %></button></form>
+          <% } %>
+          <a class="btn btn-xs btn-light" href="/admin/products/<%= p.id %>/edit"><%- icon('edit', 'i-xs') %> <%= tt('Edit', 'এডিট') %></a>
+          <a class="btn btn-xs btn-ghost" href="/p/<%= p.slug %>" target="_blank" rel="noopener" aria-label="<%= tt('View', 'দেখুন') %>"><%- icon('eye', 'i-xs') %></a>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="7" class="muted"><%= tt('No products match your filters.', 'ফিল্টারের সাথে মেলে এমন কোনো পণ্য নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

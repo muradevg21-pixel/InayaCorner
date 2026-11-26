@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><linearGradient id="bg295" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcf2f6"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <rect width="800" height="800" fill="url(#bg295)"/>
+      <circle cx="400" cy="420" r="300" fill="#fae7ef"/>
+      <circle cx="400" cy="420" r="300" fill="none" stroke="#fff" stroke-width="10" opacity=".6"/>
+      <path d="M140 132 Q143.24 146.76 158 150 Q143.24 153.24 140 168 Q136.76 153.24 122 150 Q136.76 146.76 140 132Z" fill="#fff" opacity="0.9"/><path d="M670 198 Q672.16 207.84 682 210 Q672.16 212.16 670 222 Q667.84 212.16 658 210 Q667.84 207.84 670 198Z" fill="#f1bdd3" opacity="0.9"/><path d="M660 644 Q662.88 657.12 676 660 Q662.88 662.88 660 676 Q657.12 662.88 644 660 Q657.12 657.12 660 644Z" fill="#fff" opacity="0.8"/><g transform=""><defs><radialGradient id="g297"><stop offset="0" stop-color="#ffd86b" stop-opacity=".7"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="400" cy="280" r="120" fill="url(#g297)"/>
+    <ellipse cx="400" cy="646" rx="170" ry="14" fill="#000" opacity=".08"/>
+    <rect x="276" y="352" width="248" height="284" rx="26" fill="#ffffff" opacity=".55" stroke="#e8dde3" stroke-width="4"/>
+    <rect x="290" y="378" width="220" height="244" rx="18" fill="#F7C6D9"/>
+    <ellipse cx="400" cy="380" rx="110" ry="16" fill="#f9d4e3"/>
+    <rect x="304" y="470" width="192" height="94" rx="10" fill="#fff" opacity=".92"/>
+    <path d="M340 502 L460 502" stroke="#D4A437" stroke-width="8" stroke-linecap="round"/><path d="M356 528 L444 528" stroke="#E59AB8" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <path d="M400 380 L400 332" stroke="#2a2530" stroke-width="5"/>
+    <path d="M400 236 Q438 292 400 334 Q362 292 400 236 Z" fill="#ff9f43"/>
+    <path d="M400 270 Q420 302 400 326 Q380 302 400 270 Z" fill="#ffe08a"/>
+    <rect x="290" y="390" width="14" height="220" rx="7" fill="#fff" opacity=".3"/></g></svg>

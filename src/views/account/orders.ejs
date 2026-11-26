@@ -1,0 +1,37 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <h1 class="page-title"><%= tt('My orders', 'আমার অর্ডার') %></h1>
+    <div class="chip-row">
+      <a class="chip<%= !status ? ' chip-active' : '' %>" href="/account/orders"><%= tt('All', 'সব') %></a>
+      <% ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].forEach(function (st) { %>
+        <a class="chip<%= status === st ? ' chip-active' : '' %>" href="/account/orders?status=<%= st %>"><%= statusLabel(st) %></a>
+      <% }) %>
+    </div>
+    <% if (!list.length) { %>
+      <div class="empty-state small"><img src="/img/empty-cart.svg" alt="" width="150" height="120"><p><%= tt('No orders found.', 'কোনো অর্ডার পাওয়া যায়নি।') %></p><a class="btn btn-primary" href="/shop"><%= tt('Start shopping', 'কেনাকাটা শুরু করুন') %></a></div>
+    <% } %>
+    <div class="order-cards">
+      <% list.forEach(function (o) { %>
+      <article class="card order-card">
+        <div class="order-card-head">
+          <div><strong class="mono"><%= o.order_number %></strong><small class="muted"><%= dateTime(o.created_at) %></small></div>
+          <span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span>
+        </div>
+        <div class="order-card-items">
+          <% o.items.forEach(function (it) { %><img src="<%= it.image || '/img/placeholder.svg' %>" alt="<%= L(it, 'name') %>" title="<%= L(it, 'name') %> × <%= it.quantity %>" width="56" height="56"><% }) %>
+        </div>
+        <div class="order-card-foot">
+          <span><%= payMethodLabel(o.payment_method) %> · <strong><%= payStatusLabel(o.payment_status) %></strong></span>
+          <strong><%= money(o.total) %></strong>
+          <div class="btn-row">
+            <a class="btn btn-sm btn-light" href="/track?order=<%= o.order_number %>"><%- icon('truck', 'i-sm') %> <%= tt('Track', 'ট্র্যাক') %></a>
+            <a class="btn btn-sm btn-primary" href="/orders/<%= o.order_number %>"><%= tt('Details', 'বিস্তারিত') %></a>
+          </div>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+    <%- include('partials/pagination', { pg }) %>
+  </div>
+</div>

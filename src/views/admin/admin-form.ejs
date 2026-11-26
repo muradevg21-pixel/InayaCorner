@@ -1,0 +1,19 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/admins"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card form-narrow" method="post" action="<%= admin.id ? '/admin/admins/' + admin.id : '/admin/admins' %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Name', 'নাম') %> *</label><input name="name" value="<%= admin.name || '' %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('Email (login)', 'ইমেইল (লগইন)') %> *</label><input type="email" name="email" value="<%= admin.email || '' %>" required maxlength="120"></div>
+    <div class="field"><label><%= tt('Mobile', 'মোবাইল') %></label><input name="phone" value="<%= admin.phone || '' %>" maxlength="20" inputmode="tel"></div>
+    <div class="field"><label><%= admin.id ? tt('New password (leave empty to keep)', 'নতুন পাসওয়ার্ড (পরিবর্তন না করলে ফাঁকা রাখুন)') : tt('Password', 'পাসওয়ার্ড') + ' *' %></label><input type="password" name="password" minlength="10" <%= admin.id ? '' : 'required' %> autocomplete="new-password"></div>
+  </div>
+  <h2 class="card-title"><%= tt('Permissions', 'অনুমতি') %></h2>
+  <p class="hint"><%= tt('Choose what this admin can manage. Website settings, admin accounts and the activity log are always Owner-only.', 'এই অ্যাডমিন কী কী পরিচালনা করতে পারবেন তা নির্বাচন করুন। ওয়েবসাইট সেটিংস, অ্যাডমিন অ্যাকাউন্ট ও কার্যক্রম লগ সবসময় শুধু মালিকের জন্য।') %></p>
+  <div class="perm-grid">
+    <% Object.keys(PERMISSIONS).forEach(function (pk) { %>
+      <label class="perm-option"><input type="checkbox" name="perms" value="<%= pk %>" <%= (admin.perms || []).includes(pk) ? 'checked' : '' %>><span><%= tt(PERMISSIONS[pk][0], PERMISSIONS[pk][1]) %></span></label>
+    <% }) %>
+  </div>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= admin.id ? tt('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : tt('Create admin', 'অ্যাডমিন তৈরি করুন') %></button></div>
+</form>

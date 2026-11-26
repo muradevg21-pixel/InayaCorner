@@ -1,0 +1,32 @@
+<div class="page-actions">
+  <p class="muted"><%= tt('Organise categories and subcategories. Use the arrows to change their order.', 'ক্যাটাগরি ও সাব-ক্যাটাগরি সাজান। ক্রম পরিবর্তনে তীর চিহ্ন ব্যবহার করুন।') %></p>
+  <a class="btn btn-primary" href="/admin/categories/new"><%- icon('plus', 'i-sm') %> <%= tt('Add category', 'ক্যাটাগরি যোগ করুন') %></a>
+</div>
+<div class="card">
+  <ul class="cat-tree">
+  <% const renderNode = function (c, depth) { %>
+    <li class="cat-node depth-<%= depth %>">
+      <div class="cat-row">
+        <img src="<%= c.image || '/img/placeholder.svg' %>" alt="" width="40" height="40">
+        <div class="cat-info">
+          <strong><%= L(c, 'name') %></strong>
+          <small class="muted"><%= lang === 'bn' ? c.name_en : c.name_bn %> · /<%= c.slug %> · <%= tt(`${counts[c.id] || 0} products`, `${digits(counts[c.id] || 0)}টি পণ্য`) %></small>
+        </div>
+        <div class="cat-flags">
+          <% if (c.is_featured) { %><span class="badge badge-pink badge-xs"><%= tt('Featured', 'ফিচার্ড') %></span><% } %>
+          <% if (!c.is_active) { %><span class="badge badge-muted badge-xs"><%= tt('Hidden', 'লুকানো') %></span><% } %>
+        </div>
+        <div class="actions">
+          <form method="post" action="/admin/categories/<%= c.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="up"><button class="icon-btn" type="submit" aria-label="<%= tt('Move up', 'উপরে') %>"><%- icon('arrow-up', 'i-sm') %></button></form>
+          <form method="post" action="/admin/categories/<%= c.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="down"><button class="icon-btn" type="submit" aria-label="<%= tt('Move down', 'নিচে') %>"><%- icon('arrow-down', 'i-sm') %></button></form>
+          <% if (depth === 0) { %><a class="btn btn-xs btn-light" href="/admin/categories/new?parent=<%= c.id %>"><%- icon('plus', 'i-xs') %> <%= tt('Sub', 'সাব') %></a><% } %>
+          <a class="btn btn-xs btn-light" href="/admin/categories/<%= c.id %>/edit"><%- icon('edit', 'i-xs') %></a>
+          <form method="post" action="/admin/categories/<%= c.id %>/delete" data-confirm="<%= tt('Delete this category?', 'ক্যাটাগরিটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+        </div>
+      </div>
+      <% if (c.children.length) { %><ul><% c.children.forEach(function (ch) { renderNode(ch, depth + 1); }) %></ul><% } %>
+    </li>
+  <% }; %>
+  <% tree.forEach(function (c) { renderNode(c, 0); }) %>
+  </ul>
+</div>

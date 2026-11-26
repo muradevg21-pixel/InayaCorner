@@ -1,0 +1,145 @@
+<%
+  const pay = order.payments[0];
+  const isTest = order.payment_mode === 'demo';
+  const payClass = { paid: 'success', pending: 'info', failed: 'danger', refunded: 'muted', unpaid: 'warning' }[order.payment_status] || 'muted';
+%>
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><% if (user && user.role === 'customer') { %><a href="/account/orders"><%= tt('My orders', 'আমার অর্ডার') %></a><span>/</span><% } %><span aria-current="page"><%= order.order_number %></span></nav>
+  <% if (placed) { %>
+  <ol class="steps">
+    <li class="done"><span><%- icon('check', 'i-xs') %></span><%= tt('Cart', 'কার্ট') %></li>
+    <li class="done"><span><%- icon('check', 'i-xs') %></span><%= tt('Checkout', 'চেকআউট') %></li>
+    <li class="active"><span><%- icon('check', 'i-xs') %></span><%= tt('Done', 'সম্পন্ন') %></li>
+  </ol>
+  <% } %>
+</div>
+
+<div class="container order-page">
+  <% if (placed) { %>
+  <div class="order-success card">
+    <div class="success-check"><%- icon('check') %></div>
+    <h1><%= tt('Thank you! Your order has been placed.', 'ধন্যবাদ! আপনার অর্ডারটি গ্রহণ করা হয়েছে।') %></h1>
+    <p><%= tt('We will call or WhatsApp you shortly to confirm the order.', 'অর্ডার নিশ্চিত করতে আমরা শিগগিরই আপনাকে ফোন বা হোয়াটসঅ্যাপ করব।') %></p>
+    <div class="order-number">
+      <span><%= tt('Order number', 'অর্ডার নম্বর') %></span>
+      <strong><%= order.order_number %></strong>
+      <button type="button" class="btn btn-sm btn-light" data-copy="<%= order.order_number %>"><%- icon('copy', 'i-sm') %> <%= tt('Copy', 'কপি') %></button>
+    </div>
+    <div class="order-success-actions">
+      <a class="btn btn-primary" href="/track?order=<%= order.order_number %>"><%- icon('truck', 'i-sm') %> <%= tt('Track order', 'অর্ডার ট্র্যাক করুন') %></a>
+      <a class="btn btn-whatsapp" href="<%= h.waLink(s.whatsapp, tt(`Hello! I just placed order ${order.order_number}.`, `আসসালামু আলাইকুম! আমি এইমাত্র ${order.order_number} নম্বর অর্ডারটি করেছি।`)) %>" target="_blank" rel="noopener"><%- icon('whatsapp', 'i-sm') %> <%= tt('Confirm on WhatsApp', 'হোয়াটসঅ্যাপে কনফার্ম করুন') %></a>
+      <a class="btn btn-ghost" href="/shop"><%= tt('Continue shopping', 'কেনাকাটা চালিয়ে যান') %></a>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="page-title-row">
+    <div>
+      <h1 class="page-title"><%= tt('Order', 'অর্ডার') %> <span class="mono"><%= order.order_number %></span></h1>
+      <p class="page-sub"><%= tt('Placed on', 'অর্ডারের তারিখ') %> <%= dateTime(order.created_at) %></p>
+    </div>
+    <span class="status-pill status-<%= order.status %>"><%= statusLabel(order.status) %></span>
+  </div>
+  <% } %>
+
+  <div class="order-grid">
+    <div class="order-main">
+      <section class="card">
+        <h2 class="card-title"><%= tt('Order status', 'অর্ডারের অবস্থা') %></h2>
+        <%- include('partials/order-timeline', { order }) %>
+      </section>
+
+      <!-- Payment -->
+      <section class="card">
+        <h2 class="card-title"><%= tt('Payment', 'পেমেন্ট') %></h2>
+        <div class="pay-summary">
+          <span><%= payMethodLabel(order.payment_method) %></span>
+          <span class="badge badge-<%= payClass %>"><%= payStatusLabel(order.payment_status) %></span>
+          <% if (isTest) { %><span class="badge badge-warning"><%= tt('TEST MODE — no real money', 'টেস্ট মোড — আসল টাকা নয়') %></span><% } %>
+        </div>
+        <% if (pay && pay.provider_trx) { %><p class="muted"><%= tt('Transaction ID', 'ট্রানজেকশন আইডি') %>: <span class="mono"><%= pay.provider_trx %></span></p><% } %>
+
+        <% if (order.payment_method === 'cod' && order.status !== 'cancelled') { %>
+          <p class="muted"><%= tt(`Please keep ${money(order.total)} ready to pay the delivery person.`, `ডেলিভারির সময় ${money(order.total)} প্রস্তুত রাখুন।`) %></p>
+        <% } %>
+
+        <% if (order.payment_mode === 'manual' && order.status !== 'cancelled' && order.payment_status !== 'paid') { %>
+          <div class="manual-pay">
+            <% if (order.payment_status === 'pending') { %>
+              <p class="alert alert-info"><%- icon('clock') %> <span><%= tt('We received your transaction details and are verifying the payment.', 'আপনার ট্রানজেকশনের তথ্য পেয়েছি, পেমেন্ট যাচাই করা হচ্ছে।') %></span></p>
+            <% } else { %>
+              <ol class="manual-steps">
+                <li><%= tt('Open your', 'আপনার') %> <strong><%= payMethodLabel(order.payment_method) %></strong> <%= tt('app and choose “Send Money”.', 'অ্যাপে “সেন্ড মানি” নির্বাচন করুন।') %></li>
+                <li><%= tt('Send', 'পাঠান') %> <strong><%= money(order.total) %></strong> <%= tt('to', 'এই নম্বরে') %> <strong class="mono"><%= manualAccount %></strong> <button type="button" class="btn btn-xs btn-light" data-copy="<%= manualAccount %>"><%- icon('copy', 'i-xs') %></button></li>
+                <li><%= tt('Use reference:', 'রেফারেন্স:') %> <strong class="mono"><%= order.order_number %></strong></li>
+                <li><%= tt('Enter your number and the Transaction ID below.', 'নিচে আপনার নম্বর ও ট্রানজেকশন আইডি লিখুন।') %></li>
+              </ol>
+              <form action="/orders/<%= order.order_number %>/manual-payment" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input name="sender" placeholder="<%= tt('Your wallet number', 'আপনার ওয়ালেট নম্বর') %>" inputmode="tel" required maxlength="20">
+                <input name="trx_id" placeholder="<%= tt('Transaction ID (TrxID)', 'ট্রানজেকশন আইডি (TrxID)') %>" required maxlength="30" class="mono">
+                <button class="btn btn-primary" type="submit"><%= tt('Submit payment', 'পেমেন্ট জমা দিন') %></button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (canPay) { %>
+          <div class="retry-pay">
+            <p><%= order.payment_status === 'failed' ? tt('The online payment was not completed. Try again, or switch to Cash on Delivery.', 'অনলাইন পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করুন অথবা ক্যাশ অন ডেলিভারি বেছে নিন।') : tt('Complete your payment to speed up your order.', 'দ্রুত অর্ডার প্রসেসের জন্য পেমেন্ট সম্পন্ন করুন।') %></p>
+            <form action="/orders/<%= order.order_number %>/pay" method="post" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <select name="payment_method" aria-label="<%= tt('Payment method', 'পেমেন্ট পদ্ধতি') %>">
+                <% payMethods.forEach(function (m) { %><option value="<%= m.method %>" <%= m.method === order.payment_method ? 'selected' : '' %>><%= payMethodLabel(m.method) %><%= m.mode === 'demo' ? ' (TEST)' : m.mode === 'manual' ? ' (' + tt('manual', 'ম্যানুয়াল') + ')' : '' %></option><% }) %>
+              </select>
+              <button type="submit" class="btn btn-primary"><%= tt('Pay now', 'এখনই পেমেন্ট করুন') %></button>
+            </form>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><%= tt('Items', 'পণ্যসমূহ') %></h2>
+        <ul class="order-items">
+          <% order.items.forEach(function (it) { %>
+          <li>
+            <img src="<%= it.image || '/img/placeholder.svg' %>" alt="" width="64" height="64">
+            <span class="oi-name"><% if (it.slug) { %><a href="/p/<%= it.slug %>"><%= L(it, 'name') %></a><% } else { %><%= L(it, 'name') %><% } %><% if (it.variant_label) { %><small><%= it.variant_label.split(' / ').map(colorLabel).join(' / ') %></small><% } %></span>
+            <span class="oi-qty"><%= money(it.unit_price) %> × <%= digits(it.quantity) %></span>
+            <strong><%= money(it.line_total) %></strong>
+          </li>
+          <% }) %>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="order-side">
+      <section class="card">
+        <h2 class="card-title"><%= tt('Summary', 'সারাংশ') %></h2>
+        <div class="summary-row"><span><%= tt('Subtotal', 'সাবটোটাল') %></span><strong><%= money(order.subtotal) %></strong></div>
+        <div class="summary-row"><span><%= tt('Delivery', 'ডেলিভারি') %></span><strong><%= order.shipping_fee ? money(order.shipping_fee) : tt('Free', 'ফ্রি') %></strong></div>
+        <% if (order.discount) { %><div class="summary-row text-success"><span><%= tt('Coupon', 'কুপন') %> (<%= order.coupon_code %>)</span><strong>−<%= money(order.discount) %></strong></div><% } %>
+        <% if (order.points_discount) { %><div class="summary-row text-success"><span><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></span><strong>−<%= money(order.points_discount) %></strong></div><% } %>
+        <div class="summary-row summary-total"><span><%= tt('Total', 'সর্বমোট') %></span><strong><%= money(order.total) %></strong></div>
+        <% if (order.points_earned) { %><p class="text-success"><%- icon('award', 'i-sm') %> <%= tt(`You earned ${order.points_earned} reward points`, `আপনি ${digits(order.points_earned)} রিওয়ার্ড পয়েন্ট পেয়েছেন`) %></p><% } %>
+      </section>
+      <section class="card">
+        <h2 class="card-title"><%= tt('Delivery to', 'ডেলিভারি ঠিকানা') %></h2>
+        <p><strong><%= order.customer_name %></strong><br><%= order.customer_phone %><br><%= order.ship_address %>, <%= order.ship_area %>, <%= districtLabel(order.ship_district) %></p>
+        <% if (order.note) { %><p class="muted"><%= tt('Note', 'নোট') %>: <%= order.note %></p><% } %>
+      </section>
+      <% if (canCancel) { %>
+      <section class="card">
+        <details>
+          <summary class="link-danger"><%= tt('Cancel this order', 'অর্ডারটি বাতিল করুন') %></summary>
+          <form action="/orders/<%= order.order_number %>/cancel" method="post" class="stack" data-confirm="<%= tt('Cancel this order?', 'অর্ডারটি বাতিল করবেন?') %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input name="reason" maxlength="200" placeholder="<%= tt('Reason (optional)', 'কারণ (ঐচ্ছিক)') %>">
+            <button type="submit" class="btn btn-danger btn-sm"><%= tt('Confirm cancellation', 'বাতিল নিশ্চিত করুন') %></button>
+          </form>
+        </details>
+      </section>
+      <% } %>
+      <p class="muted help-note"><%- icon('headset', 'i-sm') %> <%= tt('Need help? WhatsApp us at', 'সাহায্য দরকার? হোয়াটসঅ্যাপ করুন') %> <a href="<%= waNumberLink %>" target="_blank" rel="noopener"><%= s.whatsapp %></a></p>
+    </aside>
+  </div>
+</div>

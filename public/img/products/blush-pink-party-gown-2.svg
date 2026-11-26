@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><radialGradient id="bg34" cx=".3" cy=".25" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbeef4"/></radialGradient></defs>
+      <rect width="800" height="800" fill="url(#bg34)"/>
+      <path d="M0 610 Q200 540 400 600 T800 580 L800 800 L0 800 Z" fill="#fbecf3"/>
+      <circle cx="660" cy="150" r="90" fill="#f9e4ed"/><circle cx="120" cy="250" r="46" fill="#f9c4d9" opacity=".5"/><g transform="rotate(-5 400 420) translate(0 -6)"><defs><linearGradient id="g36" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#353238"/><stop offset="1" stop-color="#1c191f"/></linearGradient></defs>
+    <path d="M400 112 q0 -28 26 -28 q24 0 24 24 q0 18 -24 26 L400 152" fill="none" stroke="#4a4350" stroke-width="7" stroke-linecap="round"/>
+    <path d="M400 152 L252 212 L548 212 Z" fill="none" stroke="#4a4350" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="332" y="200" width="16" height="64" rx="8" fill="#000000"/><rect x="452" y="200" width="16" height="64" rx="8" fill="#000000"/>
+    <path d="M326 252 Q400 296 474 252 L486 384 L314 384 Z" fill="#1E1B22"/>
+    <path d="M314 392 L486 392 L616 650 Q400 708 184 650 Z" fill="url(#g36)"/>
+    <path d="M366 400 L292 664 M400 400 L400 680 M434 400 L508 664" stroke="#000000" stroke-width="5" opacity=".35" fill="none"/>
+    <rect x="308" y="374" width="184" height="24" rx="12" fill="#D4A437"/>
+    <path d="M400 386 L366 366 L366 406 Z M400 386 L434 366 L434 406 Z" fill="#bf9432"/><circle cx="400" cy="386" r="9" fill="#D4A437"/>
+    <path d="M352 295 Q353.62 302.38 361 304 Q353.62 305.62 352 313 Q350.38 305.62 343 304 Q350.38 302.38 352 295Z" fill="#fff" opacity="0.9"/><path d="M440 315 Q441.26 320.74 447 322 Q441.26 323.26 440 329 Q438.74 323.26 433 322 Q438.74 320.74 440 315Z" fill="#fff" opacity="0.9"/><path d="M398 278 Q399.08 282.92 404 284 Q399.08 285.08 398 290 Q396.92 285.08 392 284 Q396.92 282.92 398 278Z" fill="#D4A437" opacity="0.9"/><path d="M420 345 Q420.9 349.1 425 350 Q420.9 350.9 420 355 Q419.1 350.9 415 350 Q419.1 349.1 420 345Z" fill="#fff" opacity="0.9"/>
+    <path d="M200 642 Q400 700 600 642" fill="none" stroke="#D4A437" stroke-width="6" opacity=".7"/></g></svg>

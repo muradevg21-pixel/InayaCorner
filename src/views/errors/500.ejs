@@ -1,0 +1,7 @@
+<div class="container error-page">
+  <div class="error-code"><%= locals.status || 500 %></div>
+  <h1><%= tt('Something went wrong', 'কিছু একটা সমস্যা হয়েছে') %></h1>
+  <p class="muted"><%= tt('Please try again in a moment. If the problem continues, contact us on WhatsApp.', 'কিছুক্ষণ পর আবার চেষ্টা করুন। সমস্যা থাকলে হোয়াটসঅ্যাপে যোগাযোগ করুন।') %></p>
+  <% if (locals.error) { %><pre class="error-debug"><%= error.stack || error.message %></pre><% } %>
+  <a class="btn btn-primary" href="/"><%= tt('Back to home', 'হোমে ফিরে যান') %></a>
+</div>

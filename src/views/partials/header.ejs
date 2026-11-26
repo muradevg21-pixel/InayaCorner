@@ -1,0 +1,158 @@
+<%
+  const nextUrl = encodeURIComponent(url);
+  const dashHref = user ? (user.role === 'customer' ? '/account' : user.role === 'seller' ? '/seller' : '/admin') : '/login';
+%>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-left">
+      <span class="topbar-item"><%- icon('headset') %> <%= L(s, 'support_hours') %></span>
+      <a class="topbar-item hide-sm" href="<%= waNumberLink %>" target="_blank" rel="noopener"><%- icon('phone') %> <%= s.phone %></a>
+    </div>
+    <div class="topbar-marquee" aria-label="<%= tt('Announcement', 'ঘোষণা') %>"><span><%= L(s, 'announcement') %></span></div>
+    <div class="topbar-right hide-sm">
+      <a href="/track"><%- icon('truck') %> <%= tt('Track order', 'অর্ডার ট্র্যাক') %></a>
+      <a href="/contact"><%- icon('message') %> <%= tt('Help', 'সাহায্য') %></a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" data-sticky-header>
+  <div class="container header-main">
+    <button class="icon-btn only-mobile" type="button" data-drawer-open aria-label="<%= tt('Open menu', 'মেনু খুলুন') %>"><%- icon('menu') %></button>
+    <a class="logo" href="/" aria-label="<%= s.site_name %> — <%= tt('Home', 'হোম') %>">
+      <img src="<%= s.logo %>" alt="<%= s.site_name %>" width="200" height="56">
+    </a>
+
+    <form class="search" action="/search" method="get" role="search" data-search>
+      <label class="sr-only" for="q"><%= tt('Search products', 'পণ্য খুঁজুন') %></label>
+      <select name="cat" class="search-cat hide-md" aria-label="<%= tt('Category', 'ক্যাটাগরি') %>">
+        <option value=""><%= tt('All', 'সব') %></option>
+        <% navCats.forEach(function (c) { %><option value="<%= c.id %>" <%= String(query.cat) === String(c.id) ? 'selected' : '' %>><%= L(c, 'name') %></option><% }) %>
+      </select>
+      <input id="q" type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= tt('Search sarees, bags, watches, gifts…', 'শাড়ি, ব্যাগ, ঘড়ি, উপহার খুঁজুন…') %>" autocomplete="off" maxlength="100" data-search-input>
+      <button type="submit" class="search-btn" aria-label="<%= tt('Search', 'খুঁজুন') %>"><%- icon('search') %></button>
+      <div class="search-suggest" data-search-suggest hidden></div>
+    </form>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="<%= tt('Language', 'ভাষা') %>">
+        <a href="/lang/bn?next=<%= nextUrl %>" class="<%= lang === 'bn' ? 'active' : '' %>" lang="bn" hreflang="bn">বাংলা</a>
+        <a href="/lang/en?next=<%= nextUrl %>" class="<%= lang === 'en' ? 'active' : '' %>" lang="en" hreflang="en">EN</a>
+      </div>
+
+      <div class="hact hact-account" data-dropdown>
+        <a href="<%= dashHref %>" class="hact-link" data-dropdown-toggle aria-haspopup="true">
+          <%- icon('user') %>
+          <span class="hact-text hide-md">
+            <small><%= user ? tt('Hello,', 'হ্যালো,') : tt('Welcome', 'স্বাগতম') %></small>
+            <strong><%= user ? user.name.split(' ')[0] : tt('Login / Register', 'লগইন / রেজিস্টার') %></strong>
+          </span>
+        </a>
+        <div class="dropdown" role="menu">
+          <% if (!user) { %>
+            <a href="/login?next=<%= nextUrl %>" class="btn btn-primary btn-block"><%= tt('Login', 'লগইন') %></a>
+            <p class="dropdown-note"><%= tt('New here?', 'নতুন?') %> <a href="/register"><%= tt('Create an account', 'অ্যাকাউন্ট খুলুন') %></a></p>
+          <% } else { %>
+            <% if (user.role === 'customer') { %>
+              <a href="/account"><%- icon('dashboard') %> <%= tt('My account', 'আমার অ্যাকাউন্ট') %></a>
+              <a href="/account/orders"><%- icon('package') %> <%= tt('My orders', 'আমার অর্ডার') %></a>
+              <a href="/account/wishlist"><%- icon('heart') %> <%= tt('Wishlist', 'উইশলিস্ট') %></a>
+              <a href="/account/points"><%- icon('award') %> <%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></a>
+            <% } else if (user.role === 'seller') { %>
+              <a href="/seller"><%- icon('store') %> <%= tt('Seller dashboard', 'সেলার ড্যাশবোর্ড') %></a>
+              <a href="/seller/products"><%- icon('package') %> <%= tt('My products', 'আমার পণ্য') %></a>
+            <% } else { %>
+              <a href="/admin"><%- icon('dashboard') %> <%= tt('Admin dashboard', 'অ্যাডমিন ড্যাশবোর্ড') %></a>
+            <% } %>
+            <form action="/logout" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button type="submit" class="dropdown-btn"><%- icon('logout') %> <%= tt('Logout', 'লগআউট') %></button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+
+      <a href="/account/wishlist" class="hact hide-sm" aria-label="<%= tt('Wishlist', 'উইশলিস্ট') %>">
+        <%- icon('heart') %>
+        <span class="hact-badge" data-wish-count <%= wishIds.size ? '' : 'hidden' %>><%= digits(wishIds.size) %></span>
+      </a>
+      <a href="/cart" class="hact hact-cart" aria-label="<%= tt('Cart', 'কার্ট') %>">
+        <%- icon('bag') %>
+        <span class="hact-badge" data-cart-count <%= cartCount ? '' : 'hidden' %>><%= digits(cartCount) %></span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="main-nav" aria-label="<%= tt('Main navigation', 'প্রধান মেনু') %>">
+    <div class="container main-nav-inner">
+      <div class="nav-cats" data-dropdown data-hover>
+        <button type="button" class="nav-cats-btn" data-dropdown-toggle aria-haspopup="true"><%- icon('grid') %> <%= tt('All Categories', 'সব ক্যাটাগরি') %> <%- icon('chevron-down', 'i-sm') %></button>
+        <div class="mega" role="menu">
+          <% navCats.forEach(function (c) { %>
+          <div class="mega-col">
+            <a class="mega-title" href="/category/<%= c.slug %>">
+              <% if (c.image) { %><img src="<%= c.image %>" alt="" width="36" height="36" loading="lazy"><% } %>
+              <%= L(c, 'name') %>
+            </a>
+            <% c.children.forEach(function (ch) { %><a href="/category/<%= ch.slug %>"><%= L(ch, 'name') %></a><% }) %>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+      <ul class="nav-links">
+        <li><a href="/" class="<%= path === '/' ? 'active' : '' %>"><%= tt('Home', 'হোম') %></a></li>
+        <li><a href="/shop" class="<%= path === '/shop' ? 'active' : '' %>"><%= tt('Shop', 'শপ') %></a></li>
+        <li><a href="/flash-sale" class="nav-flash <%= path === '/flash-sale' ? 'active' : '' %>"><%- icon('zap', 'i-sm') %> <%= tt('Flash Sale', 'ফ্ল্যাশ সেল') %></a></li>
+        <li><a href="/new-arrivals" class="<%= path === '/new-arrivals' ? 'active' : '' %>"><%= tt('New Arrivals', 'নতুন কালেকশন') %></a></li>
+        <li><a href="/best-sellers" class="<%= path === '/best-sellers' ? 'active' : '' %>"><%= tt('Best Sellers', 'বেস্ট সেলার') %></a></li>
+        <li><a href="/offers" class="<%= path === '/offers' ? 'active' : '' %>"><%= tt('Offers', 'অফার') %></a></li>
+        <li><a href="/category/gifts"><%= tt('Gifts', 'উপহার') %></a></li>
+        <li><a href="/track" class="<%= path === '/track' ? 'active' : '' %>"><%= tt('Track Order', 'অর্ডার ট্র্যাক') %></a></li>
+      </ul>
+      <a class="nav-support hide-md" href="<%= waNumberLink %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> <%= tt('Order on WhatsApp', 'হোয়াটসঅ্যাপে অর্ডার') %></a>
+    </div>
+  </nav>
+</header>
+
+<!-- Mobile drawer -->
+<div class="drawer-overlay" data-drawer-close hidden></div>
+<aside class="drawer" id="drawer" aria-label="<%= tt('Menu', 'মেনু') %>" aria-hidden="true">
+  <div class="drawer-head">
+    <img src="<%= s.logo %>" alt="<%= s.site_name %>" width="150" height="42">
+    <button class="icon-btn" type="button" data-drawer-close aria-label="<%= tt('Close menu', 'মেনু বন্ধ করুন') %>"><%- icon('x') %></button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-user">
+      <% if (user) { %>
+        <a href="<%= dashHref %>" class="btn btn-dark btn-block"><%- icon('user') %> <%= user.name %></a>
+      <% } else { %>
+        <a href="/login" class="btn btn-primary"><%= tt('Login', 'লগইন') %></a>
+        <a href="/register" class="btn btn-outline"><%= tt('Register', 'রেজিস্টার') %></a>
+      <% } %>
+    </div>
+    <nav class="drawer-links">
+      <a href="/"><%- icon('home') %> <%= tt('Home', 'হোম') %></a>
+      <a href="/shop"><%- icon('grid') %> <%= tt('Shop all', 'সব পণ্য') %></a>
+      <a href="/flash-sale" class="text-pink"><%- icon('zap') %> <%= tt('Flash Sale', 'ফ্ল্যাশ সেল') %></a>
+      <a href="/new-arrivals"><%- icon('sparkles') %> <%= tt('New Arrivals', 'নতুন কালেকশন') %></a>
+      <a href="/best-sellers"><%- icon('trending') %> <%= tt('Best Sellers', 'বেস্ট সেলার') %></a>
+      <a href="/offers"><%- icon('percent') %> <%= tt('Offers', 'অফার') %></a>
+      <a href="/account/wishlist"><%- icon('heart') %> <%= tt('Wishlist', 'উইশলিস্ট') %></a>
+      <a href="/track"><%- icon('truck') %> <%= tt('Track Order', 'অর্ডার ট্র্যাক') %></a>
+    </nav>
+    <h3 class="drawer-title"><%= tt('Categories', 'ক্যাটাগরি') %></h3>
+    <div class="drawer-cats">
+      <% navCats.forEach(function (c) { %>
+      <details>
+        <summary><a href="/category/<%= c.slug %>"><%= L(c, 'name') %></a><% if (c.children.length) { %><%- icon('chevron-down', 'i-sm') %><% } %></summary>
+        <% if (c.children.length) { %><div class="drawer-sub"><% c.children.forEach(function (ch) { %><a href="/category/<%= ch.slug %>"><%= L(ch, 'name') %></a><% }) %></div><% } %>
+      </details>
+      <% }) %>
+    </div>
+    <div class="drawer-lang">
+      <%- icon('globe') %>
+      <a href="/lang/bn?next=<%= nextUrl %>" class="<%= lang === 'bn' ? 'active' : '' %>">বাংলা</a>
+      <a href="/lang/en?next=<%= nextUrl %>" class="<%= lang === 'en' ? 'active' : '' %>">English</a>
+    </div>
+  </div>
+</aside>

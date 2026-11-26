@@ -1,0 +1,131 @@
+<%
+  const methodIcons = { cod: 'cash', bkash: 'wallet', nagad: 'wallet', rocket: 'wallet', card: 'card', gateway: 'lock' };
+  const selectedMethod = form.payment_method || (methods[0] && methods[0].method);
+  const useNew = !addresses.length || form.address_id === 'new';
+  const selectedAddress = form.address_id && form.address_id !== 'new' ? String(form.address_id) : (addresses[0] ? String(addresses[0].id) : 'new');
+%>
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><a href="/cart"><%= tt('Cart', 'কার্ট') %></a><span>/</span><span aria-current="page"><%= tt('Checkout', 'চেকআউট') %></span></nav>
+  <ol class="steps">
+    <li class="done"><span><%- icon('check', 'i-xs') %></span><%= tt('Cart', 'কার্ট') %></li>
+    <li class="active"><span><%= digits(2) %></span><%= tt('Checkout', 'চেকআউট') %></li>
+    <li><span><%= digits(3) %></span><%= tt('Done', 'সম্পন্ন') %></li>
+  </ol>
+</div>
+
+<div class="container">
+  <% if (errors.length) { %>
+  <div class="alert alert-error" role="alert"><%- icon('alert') %><div><strong><%= tt('Please fix the following:', 'অনুগ্রহ করে নিচের বিষয়গুলো ঠিক করুন:') %></strong><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div></div>
+  <% } %>
+  <% if (!user) { %>
+  <div class="alert alert-info"><%- icon('user') %> <span><%= tt('Have an account?', 'অ্যাকাউন্ট আছে?') %> <a href="/login?next=/checkout"><strong><%= tt('Log in', 'লগইন করুন') %></strong></a> <%= tt('for faster checkout and reward points — or continue as a guest.', 'দ্রুত চেকআউট ও রিওয়ার্ড পয়েন্টের জন্য — অথবা গেস্ট হিসেবে চালিয়ে যান।') %></span></div>
+  <% } %>
+
+  <form action="/checkout" method="post" class="checkout-layout" data-checkout novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="checkout-main">
+      <section class="card checkout-section">
+        <h2><span class="step-num"><%= digits(1) %></span> <%= tt('Delivery address', 'ডেলিভারি ঠিকানা') %></h2>
+        <% if (addresses.length) { %>
+          <div class="address-options">
+            <% addresses.forEach(function (a) { %>
+            <label class="address-option">
+              <input type="radio" name="address_id" value="<%= a.id %>" data-district="<%= a.district %>" <%= selectedAddress === String(a.id) ? 'checked' : '' %>>
+              <span>
+                <strong><%= a.full_name %></strong> <% if (a.label) { %><em class="badge badge-muted badge-xs"><%= a.label %></em><% } %><br>
+                <%= a.phone %><br><%= a.address_line %>, <%= a.area %>, <%= districtLabel(a.district) %>
+              </span>
+            </label>
+            <% }) %>
+            <label class="address-option address-new">
+              <input type="radio" name="address_id" value="new" <%= selectedAddress === 'new' ? 'checked' : '' %>>
+              <span><%- icon('plus', 'i-sm') %> <%= tt('Deliver to a new address', 'নতুন ঠিকানায় ডেলিভারি') %></span>
+            </label>
+          </div>
+        <% } %>
+        <div class="new-address" data-new-address <%= addresses.length && selectedAddress !== 'new' ? 'hidden' : '' %>>
+          <div class="form-grid">
+            <div class="field"><label for="c-name"><%= tt('Full name', 'পূর্ণ নাম') %> *</label><input id="c-name" name="name" value="<%= form.name || '' %>" maxlength="80" autocomplete="name"></div>
+            <div class="field"><label for="c-phone"><%= tt('Mobile number', 'মোবাইল নম্বর') %> *</label><input id="c-phone" name="phone" value="<%= form.phone || '' %>" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20" autocomplete="tel"></div>
+            <div class="field"><label for="c-district"><%= tt('District', 'জেলা') %> *</label>
+              <select id="c-district" name="district" data-district-select>
+                <option value=""><%= tt('Select district', 'জেলা নির্বাচন করুন') %></option>
+                <% districts.forEach(function (d) { %><option value="<%= d[0] %>" <%= form.district === d[0] ? 'selected' : '' %>><%= lang === 'bn' ? d[1] + ' (' + d[0] + ')' : d[0] %></option><% }) %>
+              </select>
+            </div>
+            <div class="field"><label for="c-area"><%= tt('Area / Thana', 'এলাকা / থানা') %> *</label><input id="c-area" name="area" value="<%= form.area || '' %>" maxlength="80"></div>
+            <div class="field field-full"><label for="c-address"><%= tt('Full address (house, road, village)', 'পূর্ণ ঠিকানা (বাসা, রোড, গ্রাম)') %> *</label><textarea id="c-address" name="address" rows="2" maxlength="250"><%= form.address || '' %></textarea></div>
+            <% if (user) { %><label class="check field-full"><input type="checkbox" name="save_address" value="1" checked> <span><%= tt('Save this address to my account', 'ঠিকানাটি আমার অ্যাকাউন্টে সংরক্ষণ করুন') %></span></label><% } %>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="c-email"><%= tt('Email (optional, for order updates)', 'ইমেইল (ঐচ্ছিক, অর্ডার আপডেটের জন্য)') %></label><input id="c-email" type="email" name="email" value="<%= form.email || '' %>" maxlength="120" autocomplete="email"></div>
+          <div class="field"><label for="c-note"><%= tt('Order note (optional)', 'অর্ডার নোট (ঐচ্ছিক)') %></label><input id="c-note" name="note" value="<%= form.note || '' %>" maxlength="300" placeholder="<%= tt('e.g. call before delivery', 'যেমন: ডেলিভারির আগে ফোন দিন') %>"></div>
+        </div>
+      </section>
+
+      <section class="card checkout-section">
+        <h2><span class="step-num"><%= digits(2) %></span> <%= tt('Payment method', 'পেমেন্ট পদ্ধতি') %></h2>
+        <% if (!methods.length) { %><p class="alert alert-warning"><%= tt('No payment method is available right now. Please contact support.', 'এই মুহূর্তে কোনো পেমেন্ট পদ্ধতি চালু নেই। সাপোর্টে যোগাযোগ করুন।') %></p><% } %>
+        <div class="pay-options">
+          <% methods.forEach(function (m) { %>
+          <label class="pay-option pay-<%= m.method %>">
+            <input type="radio" name="payment_method" value="<%= m.method %>" <%= selectedMethod === m.method ? 'checked' : '' %>>
+            <span class="pay-icon"><%- icon(methodIcons[m.method] || 'wallet') %></span>
+            <span class="pay-body">
+              <strong><%= payMethodLabel(m.method) %></strong>
+              <small>
+                <% if (m.mode === 'offline') { %><%= tt('Pay in cash when you receive your order.', 'পণ্য হাতে পেয়ে নগদ টাকা দিন।') %>
+                <% } else if (m.mode === 'live') { %><%= tt('Pay securely on the provider’s page.', 'প্রোভাইডারের নিরাপদ পেজে পেমেন্ট করুন।') %>
+                <% } else if (m.mode === 'manual') { %><%= tt('Send money, then submit your Transaction ID — we verify it manually.', 'সেন্ড মানি করে ট্রানজেকশন আইডি দিন — আমরা যাচাই করব।') %>
+                <% } else { %><%= tt('Demo only — no real money is charged.', 'শুধু ডেমো — কোনো আসল টাকা কাটা হবে না।') %><% } %>
+              </small>
+            </span>
+            <% if (m.mode === 'demo') { %><span class="badge badge-warning"><%= tt('TEST MODE', 'টেস্ট মোড') %></span><% } else if (m.mode === 'manual') { %><span class="badge badge-info"><%= tt('Manual', 'ম্যানুয়াল') %></span><% } else if (m.mode === 'live') { %><span class="badge badge-success"><%- icon('lock', 'i-xs') %> <%= tt('Secure', 'নিরাপদ') %></span><% } %>
+          </label>
+          <% }) %>
+        </div>
+      </section>
+    </div>
+
+    <aside class="summary-card checkout-summary">
+      <h2><%= tt('Your order', 'আপনার অর্ডার') %></h2>
+      <ul class="summary-items">
+        <% cart.items.forEach(function (it) { %>
+        <li>
+          <span class="summary-thumb"><img src="<%= it.image %>" alt="" width="52" height="52"><b><%= digits(it.qty) %></b></span>
+          <span class="summary-name"><%= it.name %><% if (it.variantLabel) { %><small><%= it.variantLabel %></small><% } %></span>
+          <strong><%= money(it.lineTotal) %></strong>
+        </li>
+        <% }) %>
+      </ul>
+
+      <div class="coupon-box">
+        <label for="coupon" class="sr-only"><%= tt('Coupon code', 'কুপন কোড') %></label>
+        <input id="coupon" name="coupon" value="<%= form.coupon || '' %>" placeholder="<%= tt('Coupon code', 'কুপন কোড') %>" maxlength="40" data-coupon-input>
+        <button type="button" class="btn btn-dark" data-coupon-apply><%= tt('Apply', 'প্রয়োগ') %></button>
+      </div>
+      <p class="coupon-msg" data-coupon-msg><% if (totals.couponResult) { %><%= totals.couponResult.ok ? tt('Coupon applied.', 'কুপন প্রয়োগ হয়েছে।') : '' %><% } %></p>
+
+      <% if (user && user.loyalty_points > 0) { %>
+      <label class="check points-toggle">
+        <input type="checkbox" name="use_points" value="1" <%= form.use_points === '1' ? 'checked' : '' %> data-points-toggle>
+        <span><%- icon('award', 'i-sm') %> <%= tt(`Use my reward points (balance: ${user.loyalty_points})`, `আমার রিওয়ার্ড পয়েন্ট ব্যবহার করুন (ব্যালেন্স: ${digits(user.loyalty_points)})`) %></span>
+      </label>
+      <% } %>
+
+      <div class="summary-row"><span><%= tt('Subtotal', 'সাবটোটাল') %></span><strong data-q="subtotal"><%= money(totals.subtotal) %></strong></div>
+      <div class="summary-row"><span><%= tt('Delivery charge', 'ডেলিভারি চার্জ') %></span><strong data-q="shipping"><%= totals.shipping === null ? tt('Select district', 'জেলা নির্বাচন করুন') : totals.shipping === 0 ? tt('Free', 'ফ্রি') : money(totals.shipping) %></strong></div>
+      <div class="summary-row text-success" data-q-row="discount" <%= totals.discount ? '' : 'hidden' %>><span><%= tt('Coupon discount', 'কুপন ছাড়') %></span><strong data-q="discount">−<%= money(totals.discount) %></strong></div>
+      <div class="summary-row text-success" data-q-row="points" <%= totals.pointsDiscount ? '' : 'hidden' %>><span><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></span><strong data-q="points">−<%= money(totals.pointsDiscount) %></strong></div>
+      <div class="summary-row summary-total"><span><%= tt('Total', 'সর্বমোট') %></span><strong data-q="total"><%= money(totals.total) %></strong></div>
+
+      <label class="check terms">
+        <input type="checkbox" name="terms" value="1" <%= form.terms === '1' || !errors.length ? 'checked' : '' %> required>
+        <span><%= tt('I agree to the', 'আমি সম্মত') %> <a href="/page/terms-and-conditions" target="_blank"><%= tt('terms & conditions', 'শর্তাবলিতে') %></a> <%= tt('and', 'এবং') %> <a href="/page/return-refund-policy" target="_blank"><%= tt('return policy', 'রিটার্ন নীতিতে') %></a>.</span>
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg btn-block" data-place-order <%= methods.length ? '' : 'disabled' %>><%- icon('lock', 'i-sm') %> <%= tt('Place order', 'অর্ডার কনফার্ম করুন') %></button>
+      <p class="summary-note"><%= tt('By placing your order you will receive a unique order number for tracking.', 'অর্ডার করলে ট্র্যাকিংয়ের জন্য একটি অনন্য অর্ডার নম্বর পাবেন।') %></p>
+    </aside>
+  </form>
+</div>

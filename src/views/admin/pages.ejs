@@ -1,0 +1,24 @@
+<div class="page-actions">
+  <p class="muted"><%= tt('Policy and information pages linked in the footer.', 'ফুটারে লিংক করা নীতিমালা ও তথ্য পেজ।') %></p>
+  <a class="btn btn-primary" href="/admin/pages/new"><%- icon('plus', 'i-sm') %> <%= tt('Add page', 'পেজ যোগ করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Title', 'শিরোনাম') %></th><th>URL</th><th><%= tt('Footer', 'ফুটার') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th><%= tt('Updated', 'হালনাগাদ') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (p) { %>
+      <tr>
+        <td><strong><%= L(p, 'title') %></strong></td>
+        <td><a href="/page/<%= p.slug %>" target="_blank" rel="noopener" class="mono small">/page/<%= p.slug %></a></td>
+        <td><%= p.show_in_footer ? '✓' : '—' %></td>
+        <td><span class="badge <%= p.is_active ? 'badge-success' : 'badge-muted' %>"><%= p.is_active ? tt('Published', 'প্রকাশিত') : tt('Hidden', 'লুকানো') %></span></td>
+        <td><%= date(p.updated_at) %></td>
+        <td class="actions">
+          <a class="btn btn-xs btn-light" href="/admin/pages/<%= p.id %>/edit"><%- icon('edit', 'i-xs') %></a>
+          <form method="post" action="/admin/pages/<%= p.id %>/delete" data-confirm="<%= tt('Delete this page?', 'পেজটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>

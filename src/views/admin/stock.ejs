@@ -1,0 +1,32 @@
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/admin/stock">
+    <input name="q" value="<%= q %>" placeholder="<%= tt('Search name or SKU…', 'নাম বা SKU খুঁজুন…') %>">
+    <label class="check"><input type="checkbox" name="low" value="1" <%= low ? 'checked' : '' %> data-autosubmit> <span><%= tt(`Low stock only (≤ ${threshold})`, `শুধু কম স্টক (≤ ${digits(threshold)})`) %></span></label>
+    <button class="btn btn-light btn-sm" type="submit"><%- icon('filter', 'i-sm') %> <%= tt('Filter', 'ফিল্টার') %></button>
+  </form>
+</div>
+<div class="card">
+  <p class="muted small"><%= tt('Update prices and stock directly. Products with sizes/colours have stock per option.', 'সরাসরি দাম ও স্টক আপডেট করুন। সাইজ/কালারযুক্ত পণ্যের প্রতিটি অপশনের আলাদা স্টক।') %></p>
+  <div class="stock-list">
+  <% list.forEach(function (p) { %>
+    <form class="stock-row" method="post" action="/admin/stock/<%= p.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <img src="<%= p.image || '/img/placeholder.svg' %>" alt="" width="44" height="44" loading="lazy">
+      <div class="stock-name"><a href="/admin/products/<%= p.id %>/edit"><%= L(p, 'name') %></a><small class="muted"><%= p.shop_name %><%= p.sku ? ' · ' + p.sku : '' %> · <span class="pstatus pstatus-<%= p.status %>"><%= productStatusLabel(p.status) %></span></small></div>
+      <label class="mini-field"><span><%= tt('Price', 'দাম') %></span><input type="number" name="price" value="<%= p.price %>" min="1" step="1"></label>
+      <% if (p.has_variants) { %>
+        <div class="variant-stocks">
+          <% (p.variants || []).forEach(function (v) { %>
+            <label class="mini-field <%= v.stock <= threshold ? 'is-low' : '' %>"><span><%= [v.color ? colorLabel(v.color) : '', v.size || ''].filter(Boolean).join(' / ') %></span><input type="number" name="vstock_<%= v.id %>" value="<%= v.stock %>" min="0" step="1"></label>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <label class="mini-field <%= p.qty <= threshold ? 'is-low' : '' %>"><span><%= tt('Stock', 'স্টক') %></span><input type="number" name="stock" value="<%= p.qty %>" min="0" step="1"></label>
+      <% } %>
+      <button class="btn btn-sm btn-dark" type="submit"><%= tt('Save', 'সংরক্ষণ') %></button>
+    </form>
+  <% }) %>
+  <% if (!list.length) { %><p class="muted"><%= tt('Nothing to show.', 'দেখানোর মতো কিছু নেই।') %></p><% } %>
+  </div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

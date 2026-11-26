@@ -1,0 +1,24 @@
+<%
+  // series: [{ label, value, title }]
+  const W = 640, H = 220, padL = 8, padB = 26, padT = 14;
+  const max = Math.max(1, ...series.map(function (d) { return d.value; }));
+  const bw = (W - padL * 2) / Math.max(1, series.length);
+  const total = series.reduce(function (a, d) { return a + d.value; }, 0);
+%>
+<figure class="bar-chart">
+  <svg viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="<%= locals.chartLabel || '' %>" preserveAspectRatio="none">
+    <% [0.25, 0.5, 0.75, 1].forEach(function (f) { const y = padT + (H - padT - padB) * (1 - f); %>
+      <line x1="0" x2="<%= W %>" y1="<%= y %>" y2="<%= y %>" class="grid-line"/>
+    <% }) %>
+    <% series.forEach(function (d, i) {
+         const hgt = (H - padT - padB) * (d.value / max);
+         const x = padL + i * bw + bw * 0.18;
+         const y = H - padB - hgt; %>
+      <g class="bar-g">
+        <rect x="<%= x.toFixed(1) %>" y="<%= y.toFixed(1) %>" width="<%= (bw * 0.64).toFixed(1) %>" height="<%= Math.max(hgt, d.value ? 2 : 0).toFixed(1) %>" rx="4" class="bar"><title><%= d.title || (d.label + ': ' + d.value) %></title></rect>
+        <% if (series.length <= 16 || i % 2 === 0) { %><text x="<%= (x + bw * 0.32).toFixed(1) %>" y="<%= H - 8 %>" text-anchor="middle" class="bar-label"><%= d.label %></text><% } %>
+      </g>
+    <% }) %>
+  </svg>
+  <% if (!total) { %><figcaption class="muted small"><%= tt('No data for this period yet.', 'এই সময়ের জন্য এখনো কোনো ডেটা নেই।') %></figcaption><% } %>
+</figure>

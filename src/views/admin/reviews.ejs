@@ -1,0 +1,26 @@
+<div class="chip-row">
+  <a class="chip<%= !status ? ' chip-active' : '' %>" href="/admin/reviews"><%= tt('All', 'সব') %></a>
+  <a class="chip<%= status === 'pending' ? ' chip-active' : '' %>" href="/admin/reviews?status=pending"><%= tt('Pending', 'অপেক্ষমাণ') %> <b><%= digits(adminCounts.pendingReviews) %></b></a>
+  <a class="chip<%= status === 'approved' ? ' chip-active' : '' %>" href="/admin/reviews?status=approved"><%= tt('Approved', 'অনুমোদিত') %></a>
+  <a class="chip<%= status === 'rejected' ? ' chip-active' : '' %>" href="/admin/reviews?status=rejected"><%= tt('Rejected', 'বাতিল') %></a>
+</div>
+<div class="review-admin-list">
+  <% list.forEach(function (r) { %>
+  <article class="card review-admin">
+    <div class="review-admin-head">
+      <div><strong><%= r.author_name %></strong> <%- include('partials/stars', { rating: r.rating }) %> <% if (r.is_verified) { %><span class="badge badge-success badge-xs"><%= tt('Verified buyer', 'যাচাইকৃত ক্রেতা') %></span><% } %> <% if (r.is_featured) { %><span class="badge badge-pink badge-xs"><%= tt('On homepage', 'হোমপেজে') %></span><% } %></div>
+      <span class="badge <%= { pending: 'badge-warning', approved: 'badge-success', rejected: 'badge-muted' }[r.status] %>"><%= { pending: tt('Pending', 'অপেক্ষমাণ'), approved: tt('Approved', 'অনুমোদিত'), rejected: tt('Rejected', 'বাতিল') }[r.status] %></span>
+    </div>
+    <p><%= r.comment || tt('(no comment)', '(কোনো মন্তব্য নেই)') %></p>
+    <small class="muted"><a href="/p/<%= r.slug %>" target="_blank" rel="noopener"><%= L(r, 'name') %></a> · <%= dateTime(r.created_at) %></small>
+    <div class="btn-row">
+      <% [['approve', tt('Approve', 'অনুমোদন'), 'btn-success', r.status !== 'approved'], ['reject', tt('Reject', 'বাতিল'), 'btn-light', r.status !== 'rejected'], ['feature', r.is_featured ? tt('Remove from homepage', 'হোমপেজ থেকে সরান') : tt('Show on homepage', 'হোমপেজে দেখান'), 'btn-light', true]].forEach(function (a) { if (!a[3]) return; %>
+        <form method="post" action="/admin/reviews/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="<%= a[0] %>"><button class="btn btn-xs <%= a[2] %>" type="submit"><%= a[1] %></button></form>
+      <% }) %>
+      <form method="post" action="/admin/reviews/<%= r.id %>" data-confirm="<%= tt('Delete this review?', 'রিভিউটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="delete"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+    </div>
+  </article>
+  <% }) %>
+  <% if (!list.length) { %><div class="card"><p class="muted"><%= tt('No reviews here.', 'এখানে কোনো রিভিউ নেই।') %></p></div><% } %>
+</div>
+<%- include('partials/pagination', { pg }) %>

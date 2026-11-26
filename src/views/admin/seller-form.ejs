@@ -1,0 +1,21 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/sellers"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card form-narrow" method="post" action="<%= seller.id ? '/admin/sellers/' + seller.id : '/admin/sellers' %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2 class="card-title"><%= tt('Shop', 'শপ') %></h2>
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Shop name', 'শপের নাম') %> *</label><input name="shop_name" value="<%= seller.shop_name || '' %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('Commission rate (%)', 'কমিশন হার (%)') %></label><input type="number" name="commission_rate" value="<%= seller.commission_rate %>" min="0" max="90" step="0.5"></div>
+    <div class="field"><label><%= tt('About the shop (English)', 'শপ সম্পর্কে (ইংরেজি)') %></label><textarea name="description_en" rows="2" maxlength="1000"><%= seller.description_en || '' %></textarea></div>
+    <div class="field"><label><%= tt('About the shop (Bangla)', 'শপ সম্পর্কে (বাংলা)') %></label><textarea name="description_bn" rows="2" maxlength="1000"><%= seller.description_bn || '' %></textarea></div>
+  </div>
+  <h2 class="card-title"><%= tt('Seller login', 'সেলারের লগইন') %></h2>
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Contact person', 'যোগাযোগকারী') %> *</label><input name="name" value="<%= seller.name || '' %>" required maxlength="80"></div>
+    <div class="field"><label><%= tt('Email (login)', 'ইমেইল (লগইন)') %> *</label><input type="email" name="email" value="<%= seller.email || '' %>" required maxlength="120"></div>
+    <div class="field"><label><%= tt('Mobile', 'মোবাইল') %></label><input name="phone" value="<%= seller.phone || '' %>" inputmode="tel" maxlength="20"></div>
+    <div class="field"><label><%= seller.id ? tt('New password (leave empty to keep)', 'নতুন পাসওয়ার্ড (পরিবর্তন না করলে ফাঁকা রাখুন)') : tt('Password', 'পাসওয়ার্ড') + ' *' %></label><input type="password" name="password" <%= seller.id ? '' : 'required' %> minlength="10" autocomplete="new-password" data-password-gen></div>
+  </div>
+  <p class="hint"><%- icon('info', 'i-xs') %> <%= tt('Use at least 10 characters. Share the login details with the seller privately (e.g. WhatsApp), and ask them to change the password.', 'কমপক্ষে ১০ অক্ষর ব্যবহার করুন। লগইন তথ্য সেলারকে ব্যক্তিগতভাবে (যেমন হোয়াটসঅ্যাপে) জানান এবং পাসওয়ার্ড পরিবর্তন করতে বলুন।') %></p>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= seller.id ? tt('Save seller', 'সেলার সংরক্ষণ করুন') : tt('Create seller account', 'সেলার অ্যাকাউন্ট তৈরি করুন') %></button></div>
+</form>

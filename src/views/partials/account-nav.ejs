@@ -1,0 +1,21 @@
+<aside class="account-nav card">
+  <div class="account-user">
+    <span class="avatar avatar-lg"><%= user.name.trim().charAt(0) %></span>
+    <div><strong><%= user.name %></strong><small><%= user.phone || user.email %></small></div>
+  </div>
+  <div class="points-chip"><%- icon('award', 'i-sm') %> <%= tt(`${user.loyalty_points} reward points`, `${digits(user.loyalty_points)} রিওয়ার্ড পয়েন্ট`) %></div>
+  <nav>
+    <a href="/account" class="<%= section === 'overview' ? 'active' : '' %>"><%- icon('dashboard') %> <%= tt('Overview', 'ওভারভিউ') %></a>
+    <a href="/account/orders" class="<%= section === 'orders' ? 'active' : '' %>"><%- icon('package') %> <%= tt('My orders', 'আমার অর্ডার') %></a>
+    <a href="/account/wishlist" class="<%= section === 'wishlist' ? 'active' : '' %>"><%- icon('heart') %> <%= tt('Wishlist', 'উইশলিস্ট') %></a>
+    <a href="/cart"><%- icon('bag') %> <%= tt('Shopping cart', 'শপিং কার্ট') %><% if (cartCount) { %><span class="nav-count"><%= digits(cartCount) %></span><% } %></a>
+    <a href="/account/addresses" class="<%= section === 'addresses' ? 'active' : '' %>"><%- icon('map-pin') %> <%= tt('Addresses', 'ঠিকানা') %></a>
+    <a href="/account/points" class="<%= section === 'points' ? 'active' : '' %>"><%- icon('award') %> <%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></a>
+    <a href="/account/profile" class="<%= section === 'profile' ? 'active' : '' %>"><%- icon('user') %> <%= tt('Profile', 'প্রোফাইল') %></a>
+    <a href="/account/password" class="<%= section === 'password' ? 'active' : '' %>"><%- icon('lock') %> <%= tt('Change password', 'পাসওয়ার্ড পরিবর্তন') %></a>
+    <form action="/logout" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button type="submit"><%- icon('logout') %> <%= tt('Log out', 'লগআউট') %></button>
+    </form>
+  </nav>
+</aside>

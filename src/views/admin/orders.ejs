@@ -1,0 +1,48 @@
+<div class="chip-row">
+  <a class="chip<%= !f.status ? ' chip-active' : '' %>" href="/admin/orders"><%= tt('All', 'সব') %></a>
+  <% ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].forEach(function (st) { %>
+    <a class="chip<%= f.status === st ? ' chip-active' : '' %>" href="/admin/orders?status=<%= st %>"><%= statusLabel(st) %> <b><%= digits(counts[st] || 0) %></b></a>
+  <% }) %>
+</div>
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/admin/orders">
+    <% if (f.status) { %><input type="hidden" name="status" value="<%= f.status %>"><% } %>
+    <input name="q" value="<%= f.q %>" placeholder="<%= tt('Order no., phone or name…', 'অর্ডার নং, ফোন বা নাম…') %>">
+    <select name="pay" data-autosubmit>
+      <option value=""><%= tt('Any payment status', 'যেকোনো পেমেন্ট') %></option>
+      <% ['unpaid', 'pending', 'paid', 'failed', 'refunded'].forEach(function (st) { %><option value="<%= st %>" <%= f.pay === st ? 'selected' : '' %>><%= payStatusLabel(st) %></option><% }) %>
+    </select>
+    <select name="method" data-autosubmit>
+      <option value=""><%= tt('Any method', 'যেকোনো পদ্ধতি') %></option>
+      <% ['cod', 'bkash', 'nagad', 'rocket', 'card', 'gateway'].forEach(function (m) { %><option value="<%= m %>" <%= f.method === m ? 'selected' : '' %>><%= payMethodLabel(m) %></option><% }) %>
+    </select>
+    <input type="date" name="from" value="<%= f.from %>" aria-label="<%= tt('From', 'থেকে') %>">
+    <input type="date" name="to" value="<%= f.to %>" aria-label="<%= tt('To', 'পর্যন্ত') %>">
+    <button class="btn btn-light btn-sm" type="submit"><%- icon('filter', 'i-sm') %></button>
+  </form>
+  <% if (can('reports')) { %><a class="btn btn-light btn-sm" href="/admin/orders/export.csv<%= h.qs(query, { page: null }) %>"><%- icon('download', 'i-sm') %> CSV</a><% } %>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Order', 'অর্ডার') %></th><th><%= tt('Customer', 'কাস্টমার') %></th><th class="num"><%= tt('Total', 'মোট') %></th><th><%= tt('Payment', 'পেমেন্ট') %></th><th><%= tt('Status', 'অবস্থা') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (o) { %>
+      <tr>
+        <td><a class="mono" href="/admin/orders/<%= o.id %>"><strong><%= o.order_number %></strong></a><small class="muted d-block"><%= dateTime(o.created_at) %> · <%= tt(`${o.item_count} item(s)`, `${digits(o.item_count)}টি পণ্য`) %></small></td>
+        <td><%= o.customer_name %><small class="muted d-block"><%= o.customer_phone %> · <%= districtLabel(o.ship_district) %><%= o.user_id ? '' : ' · ' + tt('guest', 'গেস্ট') %></small></td>
+        <td class="num"><strong><%= money(o.total) %></strong></td>
+        <td><%= payMethodLabel(o.payment_method) %><small class="d-block"><span class="paystatus paystatus-<%= o.payment_status %>"><%= payStatusLabel(o.payment_status) %></span><%= o.payment_mode === 'demo' ? ' · TEST' : '' %></small></td>
+        <td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+        <td class="actions">
+          <% if (o.status === 'pending') { %>
+          <form method="post" action="/admin/orders/<%= o.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="confirmed"><button class="btn btn-xs btn-success" type="submit"><%- icon('check', 'i-xs') %> <%= tt('Confirm', 'নিশ্চিত') %></button></form>
+          <% } %>
+          <a class="btn btn-xs btn-light" href="/admin/orders/<%= o.id %>"><%= tt('Open', 'খুলুন') %></a>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="6" class="muted"><%= tt('No orders found.', 'কোনো অর্ডার পাওয়া যায়নি।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

@@ -1,0 +1,45 @@
+<article class="pcard">
+  <div class="pcard-media">
+    <a href="<%= p.url %>" class="pcard-img" tabindex="-1" aria-hidden="true">
+      <img src="<%= p.image %>" alt="" loading="lazy" width="400" height="400">
+      <% if (p.image2) { %><img class="pcard-img-alt" src="<%= p.image2 %>" alt="" loading="lazy" width="400" height="400"><% } %>
+    </a>
+    <div class="pcard-badges">
+      <% if (p.flash) { %><span class="badge badge-flash"><%- icon('zap', 'i-xs') %> -<%= digits(Math.round(p.discount || p.flash.pct)) %>%</span><% } else if (p.discount) { %><span class="badge badge-pink">-<%= digits(p.discount) %>%</span><% } %>
+      <% if (p.isNew && !p.flash) { %><span class="badge badge-dark"><%= tt('NEW', 'নতুন') %></span><% } %>
+      <% if (!p.inStock) { %><span class="badge badge-muted"><%= tt('Sold out', 'স্টক শেষ') %></span><% } %>
+    </div>
+    <button type="button" class="pcard-wish<%= wishIds.has(p.id) ? ' active' : '' %>" data-wish="<%= p.id %>" aria-pressed="<%= wishIds.has(p.id) ? 'true' : 'false' %>" aria-label="<%= tt('Save to wishlist', 'উইশলিস্টে রাখুন') %>"><%- icon('heart') %></button>
+  </div>
+  <div class="pcard-body">
+    <% if (p.shopName && !p.official) { %><span class="pcard-shop"><%- icon('store', 'i-xs') %> <%= p.shopName %></span><% } %>
+    <h3 class="pcard-title"><a href="<%= p.url %>"><%= p.name %></a></h3>
+    <% if (p.ratingCount) { %><div class="pcard-rating"><%- include('stars', { rating: p.rating }) %><span>(<%= digits(p.ratingCount) %>)</span></div><% } %>
+    <div class="pcard-price">
+      <strong><%= money(p.price) %></strong>
+      <% if (p.compare) { %><del><%= money(p.compare) %></del><% } %>
+    </div>
+    <% if (p.flash && p.flash.limit) { const pct = Math.min(100, Math.round((p.flash.sold / p.flash.limit) * 100)); %>
+      <div class="flash-progress" title="<%= tt('Sold', 'বিক্রি') %> <%= p.flash.sold %>/<%= p.flash.limit %>">
+        <div class="flash-progress-bar" style="width: <%= pct %>%"></div>
+        <span><%= tt(`${p.flash.sold} sold`, `${digits(p.flash.sold)}টি বিক্রি হয়েছে`) %></span>
+      </div>
+    <% } else if (p.sold) { %>
+      <div class="pcard-sold"><%= tt(`${p.sold} sold`, `${digits(p.sold)}টি বিক্রি`) %></div>
+    <% } %>
+    <div class="pcard-actions">
+      <% if (!p.inStock) { %>
+        <button type="button" class="pcard-add" disabled><%= tt('Sold out', 'স্টক শেষ') %></button>
+      <% } else if (p.hasVariants) { %>
+        <a class="pcard-add" href="<%= p.url %>"><%- icon('bag') %> <%= tt('Add to cart', 'কার্টে যোগ করুন') %></a>
+      <% } else { %>
+        <form action="/cart/add" method="post" data-cart-form>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="product_id" value="<%= p.id %>">
+          <input type="hidden" name="qty" value="1">
+          <button type="submit" class="pcard-add"><%- icon('bag') %> <%= tt('Add to cart', 'কার্টে যোগ করুন') %></button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</article>

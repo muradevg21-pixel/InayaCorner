@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs><linearGradient id="bgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0559a"/><stop offset="1" stop-color="#b3165a"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe8a6"/><stop offset=".5" stop-color="#e0b44f"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs>
+  <rect width="128" height="128" rx="30" fill="url(#bgm)"/>
+  <circle cx="102" cy="26" r="40" fill="#fff" opacity=".08"/>
+  <path d="M49.40-84.20Q52-84.20 53.80-82.95Q55.60-81.70 55.60-79.90L55.60-79.90Q55.60-76.70 53.60-74.75Q51.60-72.80 47.90-72.80L47.90-72.80Q42.10-72.80 39.10-72.70L39.10-72.70Q38.90-71.50 37.30-61.90L37.30-61.90Q35.50-51.20 35.10-48.80L35.10-48.80L33-35.70Q30.80-21 29.50-11.10L29.50-11.10Q31.60-11.20 35.20-11.20L35.20-11.20Q40.50-11.20 42.40-9.80Q44.30-8.40 44.30-5.60L44.30-5.60Q44.30-3 42.25-1.20Q40.20 0.60 36.50 0.60L36.50 0.60Q34 0.60 28.60 0.40L28.60 0.40Q23.60 0.20 22 0.20L22 0.20Q15.70 0.20 8.20 1.30L8.20 1.30Q4.90 1.80 3.50 1.80L3.50 1.80Q1.30 1.80-0.20 0.60Q-1.70-0.60-1.70-2.90L-1.70-2.90Q-1.70-6.50 1.50-8.50Q4.70-10.50 10.50-10.60L10.50-10.60L15.20-10.70L15.50-12.90Q17.90-28.90 19-35.50L19-35.50L21.20-48.60Q23.20-60.20 24.80-72.50L24.80-72.50L16.40-72.40Q12.80-72.40 11.45-73.55Q10.10-74.70 10.10-76.80L10.10-76.80Q10.10-83.60 19.90-84.10L19.90-84.10Q24.50-84.30 31.10-84.30L31.10-84.30L49.40-84.20Z" fill="#ffffff" transform="translate(42.09 109.54) scale(0.8130)"/>
+  <g transform="translate(70 24) rotate(-12) scale(0.53125) translate(-32 -24)">
+    <path d="M2 40 L8 8 L22 24 L32 0 L42 24 L56 8 L62 40 Z" fill="url(#gm)" stroke="#a67a1f" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="2" y="38" width="60" height="9" rx="3" fill="url(#gm)" stroke="#a67a1f" stroke-width="1.5"/>
+    <circle cx="8" cy="7" r="4" fill="#fff3c4"/><circle cx="32" cy="-1" r="4.5" fill="#fff3c4"/><circle cx="56" cy="7" r="4" fill="#fff3c4"/>
+    <circle cx="32" cy="30" r="4" fill="#ec4c8e"/><circle cx="18" cy="32" r="2.6" fill="#ffffff"/><circle cx="46" cy="32" r="2.6" fill="#ffffff"/></g>
+  <path d="M98 106.3 C86.8 99.3 91.7 91.25 98 96.85 C104.3 91.25 109.2 99.3 98 106.3Z" fill="#ffffff" opacity=".9"/>
+</svg>

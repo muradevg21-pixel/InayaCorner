@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><pattern id="pt144" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#f2c3d7" opacity=".6"/></pattern></defs>
+      <rect width="800" height="800" fill="#fffafc"/><rect width="800" height="800" fill="url(#pt144)"/>
+      <rect x="40" y="40" width="720" height="720" rx="36" fill="none" stroke="#f3cadb" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(400 430) scale(1.22) translate(-400 -420)"><ellipse cx="400" cy="650" rx="230" ry="16" fill="#000" opacity=".08"/>
+    <path d="M318 334 Q318 196 400 196 Q482 196 482 334" fill="none" stroke="#000000" stroke-width="24" stroke-linecap="round"/>
+    <rect x="300" y="318" width="34" height="28" rx="6" fill="#D4A437"/><rect x="466" y="318" width="34" height="28" rx="6" fill="#D4A437"/>
+    <path d="M238 334 L562 334 Q582 334 586 356 L612 602 Q614 632 584 632 L216 632 Q186 632 188 602 L214 356 Q218 334 238 334 Z" fill="#1E1B22"/>
+    <path d="M232 340 L568 340 L550 436 Q400 478 250 436 Z" fill="#000000"/>
+    <path d="M246 352 L554 352 L540 428 Q400 466 260 428 Z" fill="none" stroke="#625f64" stroke-width="3" stroke-dasharray="7 7"/>
+    <rect x="378" y="430" width="44" height="38" rx="9" fill="#D4A437"/><rect x="390" y="440" width="20" height="18" rx="4" fill="#9f7b29"/>
+    <path d="M220 600 Q400 616 580 600" fill="none" stroke="#625f64" stroke-width="3" stroke-dasharray="7 7"/>
+    <path d="M250 470 Q240 540 244 600" stroke="#fff" stroke-width="10" opacity=".16" fill="none" stroke-linecap="round"/></g><g transform="translate(560 690)"><rect width="200" height="56" rx="28" fill="#16131a"/><path d="M36 36.8 C16.799999999999997 24.8 25.2 11 36 20.6 C46.8 11 55.2 24.8 36 36.8Z" fill="#ec4c8e"/><text x="58" y="36" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#ffffff">InayaCorner</text></g></svg>

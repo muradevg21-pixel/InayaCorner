@@ -1,0 +1,210 @@
+<%
+  const colors = [], sizes = [];
+  p.variants.forEach(function (v) {
+    if (v.color && !colors.find(function (c) { return c.name === v.color; })) colors.push({ name: v.color, hex: v.color_hex });
+    if (v.size && !sizes.includes(v.size)) sizes.push(v.size);
+  });
+  const productUrl = baseUrl + '/p/' + p.slug;
+  const shortDesc = L(p.raw, 'short_desc');
+  const waText = tt(`Hello! I want to order: ${p.name_en} — ${productUrl}`, `আসসালামু আলাইকুম! আমি এই পণ্যটি অর্ডার করতে চাই: ${p.name_bn} — ${productUrl}`);
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.raw.sku || String(p.id),
+    image: p.images.map(function (i) { return baseUrl + i; }), description: shortDesc || p.name,
+    brand: { '@type': 'Brand', name: p.raw.brand || s.site_name },
+    offers: { '@type': 'Offer', priceCurrency: 'BDT', price: p.price, url: productUrl, availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', seller: { '@type': 'Organization', name: p.shopName || s.site_name } }
+  };
+  if (p.ratingCount) jsonLd.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.ratingCount };
+%>
+<script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script>
+
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="<%= tt('Breadcrumb', 'ব্রেডক্রাম্ব') %>">
+    <a href="/"><%= tt('Home', 'হোম') %></a>
+    <% catPath.forEach(function (c) { %><span>/</span><a href="/category/<%= c.slug %>"><%= L(c, 'name') %></a><% }) %>
+    <span>/</span><span aria-current="page"><%= p.name %></span>
+  </nav>
+  <% if (p.hidden) { %>
+    <div class="alert alert-warning"><%- icon('eye') %> <span><%= tt('Preview only — this product is not visible to customers. Status:', 'শুধু প্রিভিউ — এই পণ্যটি কাস্টমাররা দেখতে পাচ্ছেন না। স্ট্যাটাস:') %> <strong><%= productStatusLabel(p.raw.status) %></strong></span></div>
+  <% } %>
+</div>
+
+<section class="container pdp">
+  <div class="gallery" data-gallery>
+    <div class="gallery-main" data-zoom>
+      <img src="<%= p.images[0] %>" alt="<%= p.name %>" width="800" height="800" data-gallery-main>
+      <div class="pcard-badges">
+        <% if (p.flash) { %><span class="badge badge-flash"><%- icon('zap', 'i-xs') %> <%= tt('Flash sale', 'ফ্ল্যাশ সেল') %></span><% } %>
+        <% if (p.discount) { %><span class="badge badge-pink">-<%= digits(p.discount) %>%</span><% } %>
+      </div>
+    </div>
+    <% if (p.images.length > 1) { %>
+    <div class="gallery-thumbs">
+      <% p.images.forEach(function (img, i) { %>
+        <button type="button" class="<%= i === 0 ? 'active' : '' %>" data-gallery-thumb="<%= img %>" aria-label="<%= tt('Image', 'ছবি') %> <%= digits(i + 1) %>"><img src="<%= img %>" alt="" width="90" height="90" loading="lazy"></button>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="pdp-info">
+    <% if (p.seller) { %>
+      <a class="pdp-shop" href="/store/<%= p.seller.shop_slug %>"><%- icon('store', 'i-sm') %> <%= p.seller.shop_name %><% if (p.seller.is_official) { %> <span class="badge badge-pink badge-xs"><%- icon('check', 'i-xs') %> <%= tt('Official', 'অফিসিয়াল') %></span><% } %></a>
+    <% } %>
+    <h1 class="pdp-title"><%= p.name %></h1>
+    <div class="pdp-meta">
+      <% if (p.ratingCount) { %><a href="#reviews" class="pdp-rating"><%- include('partials/stars', { rating: p.rating }) %> <strong><%= digits(p.rating.toFixed(1)) %></strong> <span>(<%= tt(`${p.ratingCount} reviews`, `${digits(p.ratingCount)}টি রিভিউ`) %>)</span></a><% } else { %><span class="muted"><%= tt('No reviews yet', 'এখনো কোনো রিভিউ নেই') %></span><% } %>
+      <% if (p.sold) { %><span class="dot-sep"><%= tt(`${p.sold} sold`, `${digits(p.sold)}টি বিক্রি হয়েছে`) %></span><% } %>
+      <% if (p.raw.sku) { %><span class="dot-sep muted">SKU: <%= p.raw.sku %></span><% } %>
+    </div>
+
+    <div class="price-box">
+      <div class="price-now" data-price><%= money(p.price) %></div>
+      <% if (p.compare) { %><del class="price-old" data-compare><%= money(p.compare) %></del><span class="badge badge-pink" data-discount>-<%= digits(p.discount) %>%</span><% } %>
+      <% if (p.flash) { %>
+      <div class="pdp-flash">
+        <span><%- icon('zap', 'i-sm') %> <%= tt('Flash sale ends in', 'ফ্ল্যাশ সেল শেষ হতে বাকি') %></span>
+        <span class="countdown countdown-inline" data-countdown="<%= h.parseUtc(p.flash.ends).toISOString() %>"><b data-cd="d">00</b>:<b data-cd="h">00</b>:<b data-cd="m">00</b>:<b data-cd="s">00</b></span>
+      </div>
+      <% } %>
+    </div>
+
+    <% if (shortDesc) { %><p class="pdp-short"><%= shortDesc %></p><% } %>
+
+    <form action="/cart/add" method="post" class="pdp-form" data-cart-form data-product-form>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="product_id" value="<%= p.id %>">
+      <input type="hidden" name="variant_id" value="<%= p.variants.length === 1 ? p.variants[0].id : '' %>" data-variant-input>
+      <% if (p.variants.length) { %>
+        <script type="application/json" id="variant-data"><%- JSON.stringify(p.variants.map(function (v) { return { id: v.id, size: v.size, color: v.color, price: v.unitPrice, priceText: money(v.unitPrice), stock: v.stock }; })).replace(/</g, '\\u003c') %></script>
+        <% if (colors.length) { %>
+        <div class="opt-group" data-opt-group="color">
+          <div class="opt-label"><%= tt('Colour', 'কালার') %>: <strong data-opt-selected></strong></div>
+          <div class="opt-list">
+            <% colors.forEach(function (c) { %>
+              <button type="button" class="swatch-btn" data-opt="color" data-value="<%= c.name %>" title="<%= colorLabel(c.name) %>" aria-pressed="false">
+                <span class="swatch" style="background: <%= c.hex || '#ddd' %>"></span><span><%= colorLabel(c.name) %></span>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+        <% if (sizes.length) { %>
+        <div class="opt-group" data-opt-group="size">
+          <div class="opt-label"><%= tt('Size', 'সাইজ') %>: <strong data-opt-selected></strong></div>
+          <div class="opt-list">
+            <% sizes.forEach(function (sz) { %><button type="button" class="size-btn" data-opt="size" data-value="<%= sz %>" aria-pressed="false"><%= sz %></button><% }) %>
+          </div>
+        </div>
+        <% } %>
+      <% } %>
+
+      <div class="pdp-qty-row">
+        <div class="qty" data-qty>
+          <button type="button" data-qty-dec aria-label="<%= tt('Decrease', 'কমান') %>"><%- icon('minus') %></button>
+          <input type="number" name="qty" value="1" min="1" max="<%= Math.max(1, Math.min(p.stock, 20)) %>" aria-label="<%= tt('Quantity', 'পরিমাণ') %>">
+          <button type="button" data-qty-inc aria-label="<%= tt('Increase', 'বাড়ান') %>"><%- icon('plus') %></button>
+        </div>
+        <span class="stock-text <%= p.inStock ? (p.variants.length ? 'muted' : p.stock <= 5 ? 'low' : 'ok') : 'out' %>" data-stock-text>
+          <% if (!p.inStock) { %><%= tt('Out of stock', 'স্টক শেষ') %><% } else if (p.variants.length) { %><%= tt('Choose your options', 'অপশন নির্বাচন করুন') %><% } else if (p.stock <= 5) { %><%= tt(`Only ${p.stock} left!`, `মাত্র ${digits(p.stock)}টি বাকি!`) %><% } else { %><%- icon('check', 'i-sm') %> <%= tt('In stock', 'স্টকে আছে') %><% } %>
+        </span>
+      </div>
+
+      <div class="pdp-actions">
+        <button type="submit" class="btn btn-outline btn-lg" name="buy_now" value="0" <%= p.inStock ? '' : 'disabled' %> data-add-btn><%- icon('bag') %> <%= tt('Add to cart', 'কার্টে যোগ করুন') %></button>
+        <button type="submit" class="btn btn-primary btn-lg" name="buy_now" value="1" <%= p.inStock ? '' : 'disabled' %> data-add-btn><%- icon('zap') %> <%= tt('Buy now', 'এখনই কিনুন') %></button>
+        <button type="button" class="btn btn-icon btn-light pdp-wish<%= wishIds.has(p.id) ? ' active' : '' %>" data-wish="<%= p.id %>" aria-pressed="<%= wishIds.has(p.id) ? 'true' : 'false' %>" aria-label="<%= tt('Save to wishlist', 'উইশলিস্টে রাখুন') %>"><%- icon('heart') %></button>
+      </div>
+    </form>
+
+    <a class="btn btn-whatsapp btn-block" href="<%= h.waLink(s.whatsapp, waText) %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> <%= tt('Order on WhatsApp', 'হোয়াটসঅ্যাপে অর্ডার করুন') %></a>
+
+    <ul class="pdp-perks">
+      <li><%- icon('cash') %> <span><strong><%= tt('Cash on Delivery', 'ক্যাশ অন ডেলিভারি') %></strong> <%= tt('available', 'সুবিধা আছে') %></span></li>
+      <li><%- icon('truck') %> <span><%= tt('Delivery', 'ডেলিভারি') %>: <%= tt('Cumilla', 'কুমিল্লা') %> <%= money(s.shipping_local) %> · <%= tt('Dhaka', 'ঢাকা') %> <%= money(s.shipping_dhaka) %> · <%= tt('Other districts', 'অন্যান্য জেলা') %> <%= money(s.shipping_outside) %><% if (Number(s.free_shipping_min) > 0) { %> · <strong><%= tt(`Free over ${money(s.free_shipping_min)}`, `${money(s.free_shipping_min)}+ এ ফ্রি`) %></strong><% } %></span></li>
+      <li><%- icon('refresh') %> <span><%= tt('Easy 3-day returns', '৩ দিনের সহজ রিটার্ন') %></span></li>
+      <li><%- icon('shield') %> <span><%= tt('100% authentic products, checked before shipping', '১০০% আসল পণ্য, পাঠানোর আগে যাচাই করা') %></span></li>
+    </ul>
+
+    <div class="share-row">
+      <span><%= tt('Share', 'শেয়ার করুন') %>:</span>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(productUrl) %>" target="_blank" rel="noopener" aria-label="Facebook"><%- icon('facebook') %></a>
+      <a href="https://wa.me/?text=<%= encodeURIComponent(p.name + ' ' + productUrl) %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- icon('whatsapp') %></a>
+      <button type="button" data-copy="<%= productUrl %>" aria-label="<%= tt('Copy link', 'লিংক কপি করুন') %>"><%- icon('copy') %></button>
+    </div>
+  </div>
+</section>
+
+<section class="container pdp-tabs" data-tabs>
+  <div class="tab-list" role="tablist">
+    <button type="button" role="tab" class="active" data-tab="desc" aria-selected="true"><%= tt('Description', 'বিবরণ') %></button>
+    <button type="button" role="tab" data-tab="reviews" aria-selected="false"><%= tt('Reviews', 'রিভিউ') %> (<%= digits(p.ratingCount) %>)</button>
+    <button type="button" role="tab" data-tab="delivery" aria-selected="false"><%= tt('Delivery & returns', 'ডেলিভারি ও রিটার্ন') %></button>
+  </div>
+
+  <div class="tab-panel active rich-text" data-panel="desc" role="tabpanel">
+    <%- h.renderText(L(p.raw, 'description')) || '<p>' + h.escapeHtml(shortDesc) + '</p>' %>
+    <% if (p.raw.brand || p.category) { %>
+    <dl class="spec-list">
+      <% if (p.raw.brand) { %><dt><%= tt('Brand', 'ব্র্যান্ড') %></dt><dd><%= p.raw.brand %></dd><% } %>
+      <% if (p.category) { %><dt><%= tt('Category', 'ক্যাটাগরি') %></dt><dd><a href="/category/<%= p.category.slug %>"><%= L(p.category, 'name') %></a></dd><% } %>
+      <% if (p.seller) { %><dt><%= tt('Sold by', 'বিক্রেতা') %></dt><dd><a href="/store/<%= p.seller.shop_slug %>"><%= p.seller.shop_name %></a></dd><% } %>
+    </dl>
+    <% } %>
+  </div>
+
+  <div class="tab-panel" data-panel="reviews" id="reviews" role="tabpanel">
+    <div class="reviews-layout">
+      <div class="rating-summary">
+        <div class="rating-big"><%= digits((p.rating || 0).toFixed(1)) %><small>/<%= digits(5) %></small></div>
+        <%- include('partials/stars', { rating: p.rating }) %>
+        <p class="muted"><%= tt(`${p.ratingCount} reviews`, `${digits(p.ratingCount)}টি রিভিউ`) %></p>
+        <% for (let r = 5; r >= 1; r--) { const pct = p.ratingCount ? Math.round(dist[r] / p.ratingCount * 100) : 0; %>
+          <div class="rating-row"><span><%= digits(r) %>★</span><span class="bar"><span style="width: <%= pct %>%"></span></span><span><%= digits(dist[r]) %></span></div>
+        <% } %>
+      </div>
+      <div class="review-list">
+        <% if (canReview) { %>
+        <form class="review-form card" action="/p/<%= p.slug %>/review" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <h3><%= tt('Write a review', 'রিভিউ লিখুন') %></h3>
+          <div class="star-input" role="radiogroup" aria-label="<%= tt('Your rating', 'আপনার রেটিং') %>">
+            <% for (let r = 5; r >= 1; r--) { %><input type="radio" id="rate-<%= r %>" name="rating" value="<%= r %>" <%= r === 5 ? 'checked' : '' %>><label for="rate-<%= r %>" title="<%= r %>">★</label><% } %>
+          </div>
+          <textarea name="comment" rows="3" maxlength="1500" placeholder="<%= tt('How do you like this product?', 'পণ্যটি আপনার কেমন লেগেছে?') %>"></textarea>
+          <button class="btn btn-primary" type="submit"><%= tt('Submit review', 'রিভিউ জমা দিন') %></button>
+        </form>
+        <% } else if (!user) { %>
+          <p class="card card-soft"><a href="/login?next=<%= encodeURIComponent('/p/' + p.slug + '#reviews') %>"><%= tt('Log in', 'লগইন করুন') %></a> <%= tt('to write a review.', 'রিভিউ লেখার জন্য।') %></p>
+        <% } else if (myReview && myReview.status === 'pending') { %>
+          <p class="card card-soft"><%- icon('clock', 'i-sm') %> <%= tt('Thanks! Your review is waiting for approval.', 'ধন্যবাদ! আপনার রিভিউ অনুমোদনের অপেক্ষায় আছে।') %></p>
+        <% } %>
+        <% if (!reviews.length) { %><p class="muted"><%= tt('Be the first to review this product.', 'প্রথম রিভিউটি আপনিই দিন।') %></p><% } %>
+        <% reviews.forEach(function (r) { %>
+          <article class="review-item">
+            <div class="review-item-head">
+              <span class="avatar"><%= r.author_name.trim().charAt(0) %></span>
+              <div>
+                <strong><%= r.author_name %></strong>
+                <div><%- include('partials/stars', { rating: r.rating }) %> <% if (r.is_verified) { %><span class="verified"><%- icon('check-circle', 'i-xs') %> <%= tt('Verified buyer', 'যাচাইকৃত ক্রেতা') %></span><% } %></div>
+              </div>
+              <time class="muted"><%= date(r.created_at) %></time>
+            </div>
+            <% if (r.comment) { %><p><%= r.comment %></p><% } %>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel rich-text" data-panel="delivery" role="tabpanel">
+    <ul>
+      <li><%= tt('Inside Cumilla', 'কুমিল্লার ভেতরে') %>: <strong><%= money(s.shipping_local) %></strong> — <%= tt('1–2 working days', '১–২ কার্যদিবস') %></li>
+      <li><%= tt('Dhaka', 'ঢাকা') %>: <strong><%= money(s.shipping_dhaka) %></strong> — <%= tt('2–3 working days', '২–৩ কার্যদিবস') %></li>
+      <li><%= tt('Other districts', 'অন্যান্য জেলা') %>: <strong><%= money(s.shipping_outside) %></strong> — <%= tt('3–5 working days', '৩–৫ কার্যদিবস') %></li>
+      <% if (Number(s.free_shipping_min) > 0) { %><li><%= tt(`Free delivery on orders of ${money(s.free_shipping_min)} or more.`, `${money(s.free_shipping_min)} বা তার বেশি অর্ডারে ফ্রি ডেলিভারি।`) %></li><% } %>
+    </ul>
+    <p><a href="/page/return-refund-policy"><%= tt('Read our return & refund policy', 'আমাদের রিটার্ন ও রিফান্ড নীতি পড়ুন') %> →</a></p>
+  </div>
+</section>
+
+<%- include('partials/product-section', { items: related, stitle: tt('You may also like', 'আপনার আরও পছন্দ হতে পারে'), sicon: 'heart', slayout: 'scroller' }) %>

@@ -1,0 +1,28 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <h1 class="page-title"><%= address.id ? tt('Edit address', 'ঠিকানা সম্পাদনা') : tt('Add a new address', 'নতুন ঠিকানা যোগ করুন') %></h1>
+    <% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <form class="card" method="post" action="<%= address.id ? '/account/addresses/' + address.id : '/account/addresses' %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="form-grid">
+        <div class="field"><label for="a-label"><%= tt('Label (e.g. Home, Office)', 'লেবেল (যেমন: বাসা, অফিস)') %></label><input id="a-label" name="label" value="<%= address.label || '' %>" maxlength="30"></div>
+        <div class="field"><label for="a-name"><%= tt('Full name', 'পূর্ণ নাম') %> *</label><input id="a-name" name="full_name" value="<%= address.full_name || '' %>" required maxlength="80"></div>
+        <div class="field"><label for="a-phone"><%= tt('Mobile number', 'মোবাইল নম্বর') %> *</label><input id="a-phone" name="phone" value="<%= address.phone || '' %>" required inputmode="tel" maxlength="20"></div>
+        <div class="field"><label for="a-district"><%= tt('District', 'জেলা') %> *</label>
+          <select id="a-district" name="district" required>
+            <option value=""><%= tt('Select district', 'জেলা নির্বাচন করুন') %></option>
+            <% districts.forEach(function (d) { %><option value="<%= d[0] %>" <%= address.district === d[0] ? 'selected' : '' %>><%= lang === 'bn' ? d[1] + ' (' + d[0] + ')' : d[0] %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label for="a-area"><%= tt('Area / Thana', 'এলাকা / থানা') %> *</label><input id="a-area" name="area" value="<%= address.area || '' %>" required maxlength="80"></div>
+        <div class="field field-full"><label for="a-line"><%= tt('Full address', 'পূর্ণ ঠিকানা') %> *</label><textarea id="a-line" name="address_line" rows="2" required maxlength="250"><%= address.address_line || '' %></textarea></div>
+        <label class="check field-full"><input type="checkbox" name="is_default" value="1" <%= address.is_default ? 'checked' : '' %>> <span><%= tt('Use as my default address', 'আমার ডিফল্ট ঠিকানা হিসেবে ব্যবহার করুন') %></span></label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="submit"><%= tt('Save address', 'ঠিকানা সংরক্ষণ করুন') %></button>
+        <a class="btn btn-ghost" href="/account/addresses"><%= tt('Cancel', 'বাতিল') %></a>
+      </div>
+    </form>
+  </div>
+</div>

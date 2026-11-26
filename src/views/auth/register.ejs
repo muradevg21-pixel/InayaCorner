@@ -1,0 +1,25 @@
+<div class="container auth-wrap">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <img src="/img/logo-mark.svg" alt="" width="56" height="56">
+      <h1><%= tt('Create your account', 'আপনার অ্যাকাউন্ট খুলুন') %></h1>
+      <p class="muted"><%= tt('Track orders, save addresses and earn reward points.', 'অর্ডার ট্র্যাক করুন, ঠিকানা সংরক্ষণ করুন এবং রিওয়ার্ড পয়েন্ট অর্জন করুন।') %></p>
+      <% if (Number(s.signup_bonus_points) > 0) { %><p class="badge badge-pink"><%- icon('gift', 'i-xs') %> <%= tt(`Get ${s.signup_bonus_points} bonus points when you sign up!`, `সাইন আপ করলেই ${digits(s.signup_bonus_points)} বোনাস পয়েন্ট!`) %></p><% } %>
+    </div>
+    <% if (locals.errors && errors.length) { %><div class="alert alert-error" role="alert"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <form method="post" action="/register" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field"><label for="r-name"><%= tt('Full name', 'পূর্ণ নাম') %></label><input id="r-name" name="name" value="<%= form.name || '' %>" required maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="r-phone"><%= tt('Mobile number', 'মোবাইল নম্বর') %></label><input id="r-phone" name="phone" value="<%= form.phone || '' %>" required inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20" autocomplete="tel"></div>
+      <div class="field"><label for="r-email"><%= tt('Email (optional)', 'ইমেইল (ঐচ্ছিক)') %></label><input id="r-email" type="email" name="email" value="<%= form.email || '' %>" maxlength="120" autocomplete="email"></div>
+      <div class="form-grid">
+        <div class="field"><label for="r-pass"><%= tt('Password', 'পাসওয়ার্ড') %></label><input id="r-pass" type="password" name="password" required minlength="8" autocomplete="new-password" maxlength="200"></div>
+        <div class="field"><label for="r-pass2"><%= tt('Confirm password', 'পাসওয়ার্ড নিশ্চিত করুন') %></label><input id="r-pass2" type="password" name="password_confirm" required minlength="8" autocomplete="new-password" maxlength="200"></div>
+      </div>
+      <p class="muted small"><%= tt('At least 8 characters.', 'কমপক্ষে ৮ অক্ষর।') %></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block"><%= tt('Create account', 'অ্যাকাউন্ট খুলুন') %></button>
+    </form>
+    <p class="auth-switch"><%= tt('Already have an account?', 'আগেই অ্যাকাউন্ট আছে?') %> <a href="/login"><strong><%= tt('Log in', 'লগইন করুন') %></strong></a></p>
+  </div>
+</div>

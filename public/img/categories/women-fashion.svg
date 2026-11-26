@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs><radialGradient id="cg352" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f8cfe2"/></radialGradient></defs>
+  <rect width="240" height="240" fill="url(#cg352)"/>
+  <g transform="translate(120 128) scale(.27) translate(-400 -420)"><defs><linearGradient id="g353" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e33c87"/><stop offset="1" stop-color="#ce2370"/></linearGradient></defs>
+    <path d="M400 112 q0 -28 26 -28 q24 0 24 24 q0 18 -24 26 L400 152" fill="none" stroke="#4a4350" stroke-width="7" stroke-linecap="round"/>
+    <path d="M400 152 L252 212 L548 212 Z" fill="none" stroke="#4a4350" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="332" y="200" width="16" height="64" rx="8" fill="#B81B61"/><rect x="452" y="200" width="16" height="64" rx="8" fill="#B81B61"/>
+    <path d="M326 252 Q400 296 474 252 L486 384 L314 384 Z" fill="#E0267A"/>
+    <path d="M314 392 L486 392 L616 650 Q400 708 184 650 Z" fill="url(#g353)"/>
+    <path d="M366 400 L292 664 M400 400 L400 680 M434 400 L508 664" stroke="#B81B61" stroke-width="5" opacity=".35" fill="none"/>
+    <rect x="308" y="374" width="184" height="24" rx="12" fill="#FFD1E3"/>
+    <path d="M400 386 L366 366 L366 406 Z M400 386 L434 366 L434 406 Z" fill="#e6bccc"/><circle cx="400" cy="386" r="9" fill="#FFD1E3"/>
+    <path d="M352 295 Q353.62 302.38 361 304 Q353.62 305.62 352 313 Q350.38 305.62 343 304 Q350.38 302.38 352 295Z" fill="#fff" opacity="0.9"/><path d="M440 315 Q441.26 320.74 447 322 Q441.26 323.26 440 329 Q438.74 323.26 433 322 Q438.74 320.74 440 315Z" fill="#fff" opacity="0.9"/><path d="M398 278 Q399.08 282.92 404 284 Q399.08 285.08 398 290 Q396.92 285.08 392 284 Q396.92 282.92 398 278Z" fill="#FFD1E3" opacity="0.9"/><path d="M420 345 Q420.9 349.1 425 350 Q420.9 350.9 420 355 Q419.1 350.9 415 350 Q419.1 349.1 420 345Z" fill="#fff" opacity="0.9"/>
+    <path d="M200 642 Q400 700 600 642" fill="none" stroke="#FFD1E3" stroke-width="6" opacity=".7"/></g></svg>

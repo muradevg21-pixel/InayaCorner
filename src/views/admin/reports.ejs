@@ -1,0 +1,68 @@
+<%
+  const byDay = {}; daily.forEach(function (d) { byDay[d.d] = d; });
+  const series = [];
+  const start = new Date(from + 'T00:00:00Z'), end = new Date(to + 'T00:00:00Z');
+  for (let d = new Date(start); d <= end && series.length < 92; d = new Date(d.getTime() + 86400000)) {
+    const key = d.toISOString().slice(0, 10);
+    const row = byDay[key] || { total: 0, orders: 0 };
+    series.push({ label: digits(key.slice(8, 10)), value: Math.round(row.total || 0), title: key + ' — ' + money(row.total || 0) + ' (' + (row.orders || 0) + ')' });
+  }
+%>
+<div class="page-actions">
+  <form class="filter-bar" method="get" action="/admin/reports">
+    <label><%= tt('From', 'থেকে') %> <input type="date" name="from" value="<%= from %>"></label>
+    <label><%= tt('To', 'পর্যন্ত') %> <input type="date" name="to" value="<%= to %>"></label>
+    <button class="btn btn-light btn-sm" type="submit"><%= tt('Show', 'দেখুন') %></button>
+  </form>
+  <a class="btn btn-light btn-sm" href="/admin/orders/export.csv?from=<%= from %>&to=<%= to %>"><%- icon('download', 'i-sm') %> <%= tt('Export orders (CSV)', 'অর্ডার এক্সপোর্ট (CSV)') %></a>
+</div>
+
+<div class="stat-grid stat-grid-4">
+  <div class="stat"><span class="stat-icon"><%- icon('cash') %></span><span><small><%= tt('Revenue (excl. cancelled)', 'আয় (বাতিল ছাড়া)') %></small><strong><%= money(summary.revenue) %></strong><em><%= tt('Delivered', 'ডেলিভারি সম্পন্ন') %>: <%= money(summary.delivered) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('package') %></span><span><small><%= tt('Orders', 'অর্ডার') %></small><strong><%= digits(summary.orders) %></strong><em><%= tt(`${summary.cancelled} cancelled`, `${digits(summary.cancelled)}টি বাতিল`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('bag') %></span><span><small><%= tt('Avg. order value', 'গড় অর্ডার মূল্য') %></small><strong><%= money(summary.aov) %></strong><em><%= tt(`${summary.items} items sold`, `${digits(summary.items)}টি পণ্য বিক্রি`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('percent') %></span><span><small><%= tt('Discounts given', 'দেওয়া ছাড়') %></small><strong><%= money(summary.discounts) %></strong><em><%= tt('Delivery fees', 'ডেলিভারি চার্জ') %>: <%= money(summary.shipping) %></em></span></div>
+</div>
+
+<section class="card">
+  <h2 class="card-title"><%= tt('Daily revenue', 'দৈনিক আয়') %></h2>
+  <%- include('partials/bar-chart', { series, chartLabel: tt('Daily revenue', 'দৈনিক আয়') }) %>
+</section>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2 class="card-title"><%= tt('By status', 'স্ট্যাটাস অনুযায়ী') %></h2>
+    <table class="table table-compact"><tbody>
+      <% byStatus.forEach(function (r) { %><tr><td><span class="status-pill status-<%= r.status %>"><%= statusLabel(r.status) %></span></td><td class="num"><%= digits(r.n) %></td><td class="num"><%= money(r.total) %></td></tr><% }) %>
+      <% if (!byStatus.length) { %><tr><td class="muted"><%= tt('No orders in this period.', 'এই সময়ে কোনো অর্ডার নেই।') %></td></tr><% } %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('By payment method', 'পেমেন্ট পদ্ধতি অনুযায়ী') %></h2>
+    <table class="table table-compact"><tbody>
+      <% byMethod.forEach(function (r) { %><tr><td><%= payMethodLabel(r.method) %></td><td class="num"><%= digits(r.n) %></td><td class="num"><%= money(r.total) %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2 class="card-title"><%= tt('Top products', 'শীর্ষ পণ্য') %></h2>
+    <table class="table table-compact"><thead><tr><th><%= tt('Product', 'পণ্য') %></th><th class="num"><%= tt('Qty', 'পরিমাণ') %></th><th class="num"><%= tt('Sales', 'বিক্রি') %></th></tr></thead><tbody>
+      <% topProducts.forEach(function (r) { %><tr><td><%= L(r, 'name') %></td><td class="num"><%= digits(r.qty) %></td><td class="num"><%= money(r.total) %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Sales by shop', 'শপ অনুযায়ী বিক্রি') %></h2>
+    <table class="table table-compact"><thead><tr><th><%= tt('Shop', 'শপ') %></th><th class="num"><%= tt('Sales', 'বিক্রি') %></th><th class="num"><%= tt('Commission', 'কমিশন') %></th><th class="num"><%= tt('Seller payout', 'সেলারের প্রাপ্য') %></th></tr></thead><tbody>
+      <% topSellers.forEach(function (r) { %><tr><td><%= r.shop_name || '—' %><%= r.is_official ? ' ★' : '' %></td><td class="num"><%= money(r.total) %></td><td class="num"><%= money(r.commission) %></td><td class="num"><%= r.is_official ? '—' : money(r.total - r.commission) %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title"><%= tt('Top categories', 'শীর্ষ ক্যাটাগরি') %></h2>
+  <table class="table table-compact"><tbody>
+    <% topCategories.forEach(function (r) { %><tr><td><%= L(r, 'name') || '—' %></td><td class="num"><%= digits(r.qty) %></td><td class="num"><%= money(r.total) %></td></tr><% }) %>
+  </tbody></table>
+</section>

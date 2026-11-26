@@ -1,0 +1,23 @@
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><span aria-current="page"><%= tt('Contact us', 'যোগাযোগ') %></span></nav>
+  <h1 class="page-title"><%= tt('We are here to help', 'আমরা আপনার পাশে আছি') %></h1>
+  <p class="page-sub"><%= L(s, 'support_hours') %> — <%= tt('message us anytime.', 'যেকোনো সময় মেসেজ দিন।') %></p>
+</div>
+<div class="container contact-grid">
+  <div class="contact-cards">
+    <a class="contact-card wa" href="<%= h.waLink(s.whatsapp, tt('Hello InayaCorner!', 'আসসালামু আলাইকুম InayaCorner!')) %>" target="_blank" rel="noopener"><%- icon('whatsapp') %><span><strong>WhatsApp</strong><%= s.whatsapp %></span></a>
+    <a class="contact-card fb" href="<%= messengerLink %>" target="_blank" rel="noopener"><%- icon('messenger') %><span><strong>Messenger</strong><%= tt('Chat with us on Facebook', 'ফেসবুকে চ্যাট করুন') %></span></a>
+    <a class="contact-card" href="tel:<%= s.phone.replace(/[^0-9+]/g, '') %>"><%- icon('phone') %><span><strong><%= tt('Phone', 'ফোন') %></strong><%= s.phone %></span></a>
+    <a class="contact-card" href="mailto:<%= s.email %>"><%- icon('mail') %><span><strong><%= tt('Email', 'ইমেইল') %></strong><%= s.email %></span></a>
+    <div class="contact-card"><%- icon('map-pin') %><span><strong><%= tt('Address', 'ঠিকানা') %></strong><%= L(s, 'address') %></span></div>
+  </div>
+  <form class="card stack" action="/contact" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="card-title"><%= tt('Send us a message', 'আমাদের বার্তা পাঠান') %></h2>
+    <% if (locals.error) { %><div class="alert alert-error"><%- icon('alert') %> <span><%= error %></span></div><% } %>
+    <div class="field"><label for="ct-name"><%= tt('Your name', 'আপনার নাম') %></label><input id="ct-name" name="name" value="<%= form.name || (user ? user.name : '') %>" required maxlength="80"></div>
+    <div class="field"><label for="ct-contact"><%= tt('Phone or email', 'ফোন অথবা ইমেইল') %></label><input id="ct-contact" name="contact" value="<%= form.contact || (user ? user.phone || user.email : '') %>" required maxlength="120"></div>
+    <div class="field"><label for="ct-msg"><%= tt('Message', 'বার্তা') %></label><textarea id="ct-msg" name="message" rows="5" required maxlength="2000"><%= form.message || '' %></textarea></div>
+    <button class="btn btn-primary" type="submit"><%- icon('send', 'i-sm') %> <%= tt('Send message', 'বার্তা পাঠান') %></button>
+  </form>
+</div>

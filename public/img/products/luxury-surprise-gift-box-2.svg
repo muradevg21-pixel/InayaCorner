@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><radialGradient id="bg336" cx=".3" cy=".25" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbeef4"/></radialGradient></defs>
+      <rect width="800" height="800" fill="url(#bg336)"/>
+      <path d="M0 610 Q200 540 400 600 T800 580 L800 800 L0 800 Z" fill="#fbecf3"/>
+      <circle cx="660" cy="150" r="90" fill="#f9e4ed"/><circle cx="120" cy="250" r="46" fill="#f9c4d9" opacity=".5"/><g transform="rotate(-5 400 420) translate(0 -6)"><ellipse cx="400" cy="646" rx="200" ry="14" fill="#000" opacity=".08"/>
+    <rect x="240" y="388" width="320" height="248" rx="12" fill="#1E1B22"/>
+    <rect x="220" y="338" width="360" height="72" rx="12" fill="#000000"/>
+    <rect x="380" y="338" width="40" height="298" fill="#E0267A"/>
+    <rect x="240" y="490" width="320" height="34" fill="#E0267A" opacity=".85"/>
+    <ellipse cx="346" cy="306" rx="60" ry="34" fill="#E0267A" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="60" ry="34" fill="#E0267A" transform="rotate(24 454 306)"/>
+    <ellipse cx="346" cy="306" rx="30" ry="14" fill="#b31e62" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="30" ry="14" fill="#b31e62" transform="rotate(24 454 306)"/>
+    <circle cx="400" cy="330" r="22" fill="#c5216b"/>
+    <path d="M384 346 L350 400 M416 346 L450 400" stroke="#E0267A" stroke-width="14" stroke-linecap="round"/>
+    <path d="M210 284 Q212.88 297.12 226 300 Q212.88 302.88 210 316 Q207.12 302.88 194 300 Q207.12 297.12 210 284Z" fill="#E0267A" opacity="0.9"/><path d="M600 368 Q602.16 377.84 612 380 Q602.16 382.16 600 392 Q597.84 382.16 588 380 Q597.84 377.84 600 368Z" fill="#E0267A" opacity="0.9"/><path d="M580 251 Q581.62 258.38 589 260 Q581.62 261.62 580 269 Q578.38 261.62 571 260 Q578.38 258.38 580 251Z" fill="#fff" opacity="0.9"/>
+    <circle cx="250" cy="250" r="6" fill="#1E1B22"/><circle cx="560" cy="300" r="5" fill="#000000"/><circle cx="620" cy="460" r="6" fill="#E0267A"/></g></svg>

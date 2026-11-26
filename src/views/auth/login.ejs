@@ -1,0 +1,29 @@
+<div class="container auth-wrap">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <img src="/img/logo-mark.svg" alt="" width="56" height="56">
+      <h1><%= tt('Welcome back', 'আবারও স্বাগতম') %></h1>
+      <p class="muted"><%= tt('Log in with your mobile number or email.', 'মোবাইল নম্বর অথবা ইমেইল দিয়ে লগইন করুন।') %></p>
+    </div>
+    <% if (locals.error) { %><div class="alert alert-error" role="alert"><%- icon('alert') %> <span><%= error %></span></div><% } %>
+    <form method="post" action="/login" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field">
+        <label for="identifier"><%= tt('Mobile number or email', 'মোবাইল নম্বর অথবা ইমেইল') %></label>
+        <input id="identifier" name="identifier" value="<%= form.identifier || '' %>" required autocomplete="username" maxlength="120" autofocus>
+      </div>
+      <div class="field">
+        <label for="password"><%= tt('Password', 'পাসওয়ার্ড') %></label>
+        <div class="password-field">
+          <input id="password" type="password" name="password" required autocomplete="current-password" maxlength="200">
+          <button type="button" class="icon-btn" data-toggle-password aria-label="<%= tt('Show password', 'পাসওয়ার্ড দেখুন') %>"><%- icon('eye') %></button>
+        </div>
+      </div>
+      <div class="row-between"><span></span><a href="/forgot-password" class="small"><%= tt('Forgot password?', 'পাসওয়ার্ড ভুলে গেছেন?') %></a></div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block"><%= tt('Log in', 'লগইন') %></button>
+    </form>
+    <p class="auth-switch"><%= tt('New to InayaCorner?', 'InayaCorner-এ নতুন?') %> <a href="/register<%= next ? '?next=' + encodeURIComponent(next) : '' %>"><strong><%= tt('Create an account', 'অ্যাকাউন্ট খুলুন') %></strong></a></p>
+    <p class="auth-note muted small"><%- icon('store', 'i-xs') %> <%= tt('Want to sell on InayaCorner? Seller accounts are created by our team — contact us on WhatsApp.', 'InayaCorner-এ বিক্রি করতে চান? সেলার অ্যাকাউন্ট আমাদের টিম তৈরি করে দেয় — হোয়াটসঅ্যাপে যোগাযোগ করুন।') %></p>
+  </div>
+</div>

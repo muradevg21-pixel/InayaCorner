@@ -1,0 +1,23 @@
+<div class="chip-row">
+  <a class="chip<%= !status ? ' chip-active' : '' %>" href="/seller/orders"><%= tt('All', 'সব') %></a>
+  <% ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].forEach(function (st) { %><a class="chip<%= status === st ? ' chip-active' : '' %>" href="/seller/orders?status=<%= st %>"><%= statusLabel(st) %></a><% }) %>
+</div>
+<div class="card">
+  <p class="muted small"><%- icon('info', 'i-xs') %> <%= tt('You see only your own items in each order. InayaCorner handles delivery and customer contact.', 'প্রতিটি অর্ডারে আপনি শুধু নিজের পণ্যগুলো দেখবেন। ডেলিভারি ও কাস্টমারের সাথে যোগাযোগ InayaCorner করে।') %></p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Order', 'অর্ডার') %></th><th><%= tt('Deliver to', 'ডেলিভারি') %></th><th class="num"><%= tt('Your items', 'আপনার পণ্য') %></th><th class="num"><%= tt('Your total', 'আপনার মোট') %></th><th><%= tt('Status', 'অবস্থা') %></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (o) { %>
+      <tr>
+        <td><a class="mono" href="/seller/orders/<%= o.order_number %>"><strong><%= o.order_number %></strong></a><small class="muted d-block"><%= dateTime(o.created_at) %></small></td>
+        <td><%= o.customer_name %><small class="muted d-block"><%= districtLabel(o.ship_district) %></small></td>
+        <td class="num"><%= digits(o.my_qty) %></td>
+        <td class="num"><%= money(o.my_total) %></td>
+        <td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="5" class="muted"><%= tt('No orders yet.', 'এখনো কোনো অর্ডার নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><pattern id="pt351" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#e3cab5" opacity=".6"/></pattern></defs>
+      <rect width="800" height="800" fill="#fffafc"/><rect width="800" height="800" fill="url(#pt351)"/>
+      <rect x="40" y="40" width="720" height="720" rx="36" fill="none" stroke="#e6d0bd" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(400 430) scale(1.22) translate(-400 -420)"><ellipse cx="400" cy="672" rx="190" ry="14" fill="#000" opacity=".08"/>
+    <circle cx="300" cy="226" r="50" fill="#C08A5B"/><circle cx="500" cy="226" r="50" fill="#C08A5B"/>
+    <circle cx="300" cy="226" r="26" fill="#d9b99d"/><circle cx="500" cy="226" r="26" fill="#d9b99d"/>
+    <ellipse cx="400" cy="512" rx="134" ry="150" fill="#C08A5B"/>
+    <ellipse cx="400" cy="530" rx="84" ry="100" fill="#d9b99d"/>
+    <ellipse cx="320" cy="634" rx="56" ry="40" fill="#C08A5B"/><ellipse cx="480" cy="634" rx="56" ry="40" fill="#C08A5B"/>
+    <ellipse cx="320" cy="640" rx="30" ry="22" fill="#d9b99d"/><ellipse cx="480" cy="640" rx="30" ry="22" fill="#d9b99d"/>
+    <circle cx="400" cy="306" r="110" fill="#C08A5B"/>
+    <ellipse cx="400" cy="344" rx="50" ry="38" fill="#d9b99d"/>
+    <ellipse cx="400" cy="326" rx="17" ry="12" fill="#2a1a10"/>
+    <path d="M400 338 L400 356 M386 362 Q400 372 414 362" fill="none" stroke="#2a1a10" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="358" cy="290" r="10" fill="#2a1a10"/><circle cx="442" cy="290" r="10" fill="#2a1a10"/>
+    <circle cx="361" cy="287" r="3" fill="#fff"/><circle cx="445" cy="287" r="3" fill="#fff"/>
+    <circle cx="336" cy="330" r="14" fill="#E0267A" opacity=".25"/><circle cx="464" cy="330" r="14" fill="#E0267A" opacity=".25"/>
+    <path d="M400 538.2 C307.2 480.2 347.8 413.5 400 459.9 C452.2 413.5 492.8 480.2 400 538.2Z" fill="#E0267A"/><path d="M380 457 Q381.62 464.38 389 466 Q381.62 467.62 380 475 Q378.38 467.62 371 466 Q378.38 464.38 380 457Z" fill="#fff" opacity="0.9"/>
+    <ellipse cx="304" cy="480" rx="40" ry="64" fill="#C08A5B" transform="rotate(35 304 480)"/>
+    <ellipse cx="496" cy="480" rx="40" ry="64" fill="#C08A5B" transform="rotate(-35 496 480)"/></g><g transform="translate(560 690)"><rect width="200" height="56" rx="28" fill="#16131a"/><path d="M36 36.8 C16.799999999999997 24.8 25.2 11 36 20.6 C46.8 11 55.2 24.8 36 36.8Z" fill="#ec4c8e"/><text x="58" y="36" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#ffffff">InayaCorner</text></g></svg>

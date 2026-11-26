@@ -1,0 +1,57 @@
+<%
+  const byDay = {}; daily.forEach(function (d) { byDay[d.d] = d; });
+  const series = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = new Date(Date.now() + 6 * 3600 * 1000 - i * 86400000).toISOString().slice(0, 10);
+    const row = byDay[dt] || { total: 0 };
+    series.push({ label: digits(dt.slice(8, 10)), value: Math.round(row.total || 0), title: dt + ' — ' + money(row.total || 0) });
+  }
+%>
+<div class="welcome-card welcome-dark">
+  <div>
+    <h2><%= profile.shop_name %></h2>
+    <p><%= tt('Your shop at a glance. Commission rate:', 'এক নজরে আপনার শপ। কমিশন হার:') %> <strong><%= digits(profile.commission_rate) %>%</strong></p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-primary btn-sm" href="/seller/products/new"><%- icon('plus', 'i-sm') %> <%= tt('Add product', 'পণ্য যোগ করুন') %></a>
+    <a class="btn btn-light btn-sm" href="/store/<%= profile.shop_slug %>" target="_blank" rel="noopener"><%- icon('external', 'i-sm') %> <%= tt('View my store', 'আমার স্টোর দেখুন') %></a>
+  </div>
+</div>
+
+<div class="stat-grid stat-grid-4">
+  <div class="stat"><span class="stat-icon"><%- icon('cash') %></span><span><small><%= tt('Delivered sales', 'ডেলিভারিকৃত বিক্রি') %></small><strong><%= money(stats.revenue) %></strong><em><%= tt('Your earnings', 'আপনার আয়') %>: <%= money(stats.earnings) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('package') %></span><span><small><%= tt('Orders', 'অর্ডার') %></small><strong><%= digits(stats.orders) %></strong><em><%= tt(`${stats.openOrders} to fulfil`, `${digits(stats.openOrders)}টি প্রস্তুত করতে হবে`) %></em></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('bag') %></span><span><small><%= tt('Units sold', 'বিক্রিত ইউনিট') %></small><strong><%= digits(stats.unitsSold) %></strong></span></div>
+  <div class="stat"><span class="stat-icon"><%- icon('tag') %></span><span><small><%= tt('Products', 'পণ্য') %></small><strong><%= digits(stats.products) %></strong><em><%= tt(`${stats.active} live · ${stats.pending} pending`, `${digits(stats.active)}টি লাইভ · ${digits(stats.pending)}টি অপেক্ষমাণ`) %></em></span></div>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2 class="card-title"><%= tt('Sales — last 14 days', 'বিক্রি — গত ১৪ দিন') %></h2>
+    <%- include('partials/bar-chart', { series, chartLabel: tt('Daily sales', 'দৈনিক বিক্রি') }) %>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Low stock', 'কম স্টক') %></h2>
+    <ul class="mini-list">
+      <% lowStock.forEach(function (p) { %><li><a href="/seller/products/<%= p.id %>/edit"><%= L(p, 'name') %></a><strong class="<%= p.qty === 0 ? 'text-danger' : '' %>"><%= p.qty === 0 ? tt('Out of stock', 'স্টক শেষ') : digits(p.qty) %></strong></li><% }) %>
+      <% if (!lowStock.length) { %><li class="muted"><%= tt('All products are well stocked.', 'সব পণ্যের স্টক ঠিক আছে।') %></li><% } %>
+    </ul>
+  </section>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title"><%= tt('Recent orders', 'সাম্প্রতিক অর্ডার') %></h2><a class="link-more" href="/seller/orders"><%= tt('View all', 'সব দেখুন') %></a></div>
+    <div class="table-wrap"><table class="table table-compact"><tbody>
+      <% recent.forEach(function (o) { %><tr><td><a class="mono" href="/seller/orders/<%= o.order_number %>"><%= o.order_number %></a><small class="muted d-block"><%= dateTime(o.created_at) %></small></td><td class="num"><%= digits(o.my_qty) %> × · <%= money(o.my_total) %></td><td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td></tr><% }) %>
+      <% if (!recent.length) { %><tr><td class="muted"><%= tt('No orders yet.', 'এখনো কোনো অর্ডার নেই।') %></td></tr><% } %>
+    </tbody></table></div>
+  </section>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Best sellers', 'বেস্ট সেলার') %></h2>
+    <ol class="rank-list">
+      <% top.forEach(function (t) { %><li><span><%= L(t, 'name') %></span><small><%= tt(`${t.qty} sold`, `${digits(t.qty)}টি বিক্রি`) %> · <%= money(t.total) %></small></li><% }) %>
+      <% if (!top.length) { %><li class="muted"><%= tt('No sales yet.', 'এখনো কোনো বিক্রি নেই।') %></li><% } %>
+    </ol>
+  </section>
+</div>

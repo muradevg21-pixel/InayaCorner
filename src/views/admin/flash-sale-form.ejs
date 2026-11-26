@@ -1,0 +1,51 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/flash-sales"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<div class="dash-grid dash-grid-wide">
+  <form class="card" method="post" action="<%= sale.id ? '/admin/flash-sales/' + sale.id : '/admin/flash-sales' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2 class="card-title"><%= tt('Details', 'বিস্তারিত') %></h2>
+    <div class="form-grid">
+      <div class="field"><label><%= tt('Title (English)', 'শিরোনাম (ইংরেজি)') %> *</label><input name="title_en" value="<%= sale.title_en || '' %>" required maxlength="120"></div>
+      <div class="field"><label><%= tt('Title (Bangla)', 'শিরোনাম (বাংলা)') %> *</label><input name="title_bn" value="<%= sale.title_bn || '' %>" required maxlength="120"></div>
+      <div class="field"><label><%= tt('Starts (Bangladesh time)', 'শুরু (বাংলাদেশ সময়)') %> *</label><input type="datetime-local" name="starts_at" value="<%= h.utcToDhakaInput(sale.starts_at) %>" required></div>
+      <div class="field"><label><%= tt('Ends (Bangladesh time)', 'শেষ (বাংলাদেশ সময়)') %> *</label><input type="datetime-local" name="ends_at" value="<%= h.utcToDhakaInput(sale.ends_at) %>" required></div>
+    </div>
+    <label class="switch"><input type="checkbox" name="is_active" value="1" <%= sale.is_active ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Active', 'সক্রিয়') %></span></label>
+    <button class="btn btn-primary" type="submit"><%= sale.id ? tt('Save', 'সংরক্ষণ') : tt('Create & add products', 'তৈরি করে পণ্য যোগ করুন') %></button>
+  </form>
+
+  <% if (sale.id) { %>
+  <section class="card">
+    <h2 class="card-title"><%= tt('Products in this sale', 'এই সেলের পণ্য') %></h2>
+    <form method="post" action="/admin/flash-sales/<%= sale.id %>/items" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label><%= tt('Product', 'পণ্য') %></label>
+        <select name="product_id" required>
+          <option value=""><%= tt('Choose a product…', 'একটি পণ্য নির্বাচন করুন…') %></option>
+          <% products.forEach(function (p) { %><option value="<%= p.id %>"><%= L(p, 'name') %> — <%= money(p.price) %></option><% }) %>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label><%= tt('Discount %', 'ছাড় %') %></label><input type="number" name="discount_percent" min="1" max="99" step="1" value="20" required></div>
+        <div class="field"><label><%= tt('Quantity limit (optional)', 'পরিমাণ সীমা (ঐচ্ছিক)') %></label><input type="number" name="quantity_limit" min="1" step="1"></div>
+      </div>
+      <button class="btn btn-dark btn-sm" type="submit"><%- icon('plus', 'i-sm') %> <%= tt('Add / update product', 'পণ্য যোগ / আপডেট') %></button>
+    </form>
+    <div class="table-wrap"><table class="table table-compact">
+      <thead><tr><th><%= tt('Product', 'পণ্য') %></th><th class="num"><%= tt('Off', 'ছাড়') %></th><th class="num"><%= tt('Flash price', 'ফ্ল্যাশ দাম') %></th><th class="num"><%= tt('Sold', 'বিক্রি') %></th><th></th></tr></thead>
+      <tbody>
+        <% items.forEach(function (it) { %>
+        <tr>
+          <td><%= L(it, 'name') %></td>
+          <td class="num"><%= digits(it.discount_percent) %>%</td>
+          <td class="num"><%= money(Math.round(it.price * (100 - it.discount_percent) / 100)) %> <del class="muted"><%= money(it.price) %></del></td>
+          <td class="num"><%= digits(it.sold) %><%= it.quantity_limit ? ' / ' + digits(it.quantity_limit) : '' %></td>
+          <td><form method="post" action="/admin/flash-sales/<%= sale.id %>/items/<%= it.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="icon-btn text-danger" type="submit" aria-label="<%= tt('Remove', 'সরান') %>"><%- icon('trash', 'i-sm') %></button></form></td>
+        </tr>
+        <% }) %>
+        <% if (!items.length) { %><tr><td colspan="5" class="muted"><%= tt('No products added yet.', 'এখনো কোনো পণ্য যোগ করা হয়নি।') %></td></tr><% } %>
+      </tbody>
+    </table></div>
+  </section>
+  <% } %>
+</div>

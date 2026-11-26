@@ -1,0 +1,17 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <h1 class="page-title"><%= tt('My profile', 'আমার প্রোফাইল') %></h1>
+    <% if (locals.errors && errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <form class="card" method="post" action="/account/profile">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="form-grid">
+        <div class="field"><label for="p-name"><%= tt('Full name', 'পূর্ণ নাম') %></label><input id="p-name" name="name" value="<%= form.name || '' %>" required maxlength="80"></div>
+        <div class="field"><label for="p-phone"><%= tt('Mobile number', 'মোবাইল নম্বর') %></label><input id="p-phone" name="phone" value="<%= form.phone || '' %>" required inputmode="tel" maxlength="20"></div>
+        <div class="field field-full"><label for="p-email"><%= tt('Email', 'ইমেইল') %></label><input id="p-email" type="email" name="email" value="<%= form.email || '' %>" maxlength="120"></div>
+      </div>
+      <p class="muted small"><%= tt('Member since', 'সদস্য হয়েছেন') %> <%= date(user.created_at) %></p>
+      <button class="btn btn-primary" type="submit"><%= tt('Save changes', 'পরিবর্তন সংরক্ষণ করুন') %></button>
+    </form>
+  </div>
+</div>

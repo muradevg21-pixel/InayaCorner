@@ -1,0 +1,17 @@
+<div class="review-admin-list">
+  <% list.forEach(function (m) { %>
+  <article class="card review-admin<%= m.is_read ? ' is-read' : '' %>">
+    <div class="review-admin-head">
+      <div><strong><%= m.name %></strong> · <span class="mono"><%= m.contact %></span></div>
+      <small class="muted"><%= dateTime(m.created_at) %></small>
+    </div>
+    <p class="pre-line"><%= m.message %></p>
+    <div class="btn-row">
+      <% if (/^01\d{9}$/.test(m.contact.replace(/\D/g, ''))) { %><a class="btn btn-xs btn-whatsapp" href="<%= h.waLink(m.contact) %>" target="_blank" rel="noopener"><%- icon('whatsapp', 'i-xs') %> <%= tt('Reply on WhatsApp', 'হোয়াটসঅ্যাপে উত্তর') %></a><% } else if (h.isEmail(m.contact)) { %><a class="btn btn-xs btn-light" href="mailto:<%= m.contact %>"><%- icon('mail', 'i-xs') %> <%= tt('Reply by email', 'ইমেইলে উত্তর') %></a><% } %>
+      <form method="post" action="/admin/messages/<%= m.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="toggle"><button class="btn btn-xs btn-light" type="submit"><%= m.is_read ? tt('Mark unread', 'অপঠিত করুন') : tt('Mark as read', 'পঠিত করুন') %></button></form>
+      <form method="post" action="/admin/messages/<%= m.id %>" data-confirm="<%= tt('Delete this message?', 'বার্তাটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="delete"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+    </div>
+  </article>
+  <% }) %>
+  <% if (!list.length) { %><div class="card"><p class="muted"><%= tt('No messages yet.', 'এখনো কোনো বার্তা নেই।') %></p></div><% } %>
+</div>

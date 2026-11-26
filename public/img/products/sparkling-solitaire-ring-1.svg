@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><linearGradient id="bg223" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9f9fa"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <rect width="800" height="800" fill="url(#bg223)"/>
+      <circle cx="400" cy="420" r="300" fill="#f4f4f6"/>
+      <circle cx="400" cy="420" r="300" fill="none" stroke="#fff" stroke-width="10" opacity=".6"/>
+      <path d="M140 132 Q143.24 146.76 158 150 Q143.24 153.24 140 168 Q136.76 153.24 122 150 Q136.76 146.76 140 132Z" fill="#fff" opacity="0.9"/><path d="M670 198 Q672.16 207.84 682 210 Q672.16 212.16 670 222 Q667.84 212.16 658 210 Q667.84 207.84 670 198Z" fill="#e0e2e6" opacity="0.9"/><path d="M660 644 Q662.88 657.12 676 660 Q662.88 662.88 660 676 Q657.12 662.88 644 660 Q657.12 657.12 660 644Z" fill="#fff" opacity="0.8"/><g transform=""><defs><linearGradient id="g225" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#E8F4FF"/><stop offset="1" stop-color="#bac3cc"/></linearGradient></defs>
+    <ellipse cx="400" cy="636" rx="160" ry="14" fill="#000" opacity=".07"/>
+    <circle cx="400" cy="478" r="142" fill="none" stroke="#9a9da3" stroke-width="34"/>
+    <circle cx="400" cy="474" r="142" fill="none" stroke="#C0C4CC" stroke-width="28"/>
+    <path d="M300 400 Q330 360 380 346" fill="none" stroke="#fff" stroke-width="8" opacity=".5" stroke-linecap="round"/>
+    <path d="M360 340 L380 300 M440 340 L420 300" stroke="#C0C4CC" stroke-width="10" stroke-linecap="round"/>
+    <path d="M326 252 L474 252 L506 284 L294 284 Z" fill="url(#g225)"/>
+    <path d="M294 284 L506 284 L400 372 Z" fill="#E8F4FF"/>
+    <path d="M326 252 L356 284 L400 252 L444 284 L474 252 M356 284 L400 372 L444 284" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <path d="M530 208 Q533.96 226.04 552 230 Q533.96 233.96 530 252 Q526.04 233.96 508 230 Q526.04 226.04 530 208Z" fill="#fff" opacity="0.9"/><path d="M270 286 Q272.52 297.48 284 300 Q272.52 302.52 270 314 Q267.48 302.52 256 300 Q267.48 297.48 270 286Z" fill="#fff" opacity="0.9"/><path d="M560 320 Q561.8 328.2 570 330 Q561.8 331.8 560 340 Q558.2 331.8 550 330 Q558.2 328.2 560 320Z" fill="#E8F4FF" opacity="0.9"/></g></svg>

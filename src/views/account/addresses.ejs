@@ -1,0 +1,30 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <div class="page-title-row">
+      <h1 class="page-title"><%= tt('My addresses', 'আমার ঠিকানা') %></h1>
+      <a class="btn btn-primary btn-sm" href="/account/addresses/new"><%- icon('plus', 'i-sm') %> <%= tt('Add address', 'ঠিকানা যোগ করুন') %></a>
+    </div>
+    <% if (!list.length) { %>
+      <div class="empty-state small"><span class="empty-icon"><%- icon('map-pin') %></span><p><%= tt('No saved addresses yet.', 'এখনো কোনো ঠিকানা সংরক্ষণ করা হয়নি।') %></p></div>
+    <% } %>
+    <div class="address-grid">
+      <% list.forEach(function (a) { %>
+      <div class="card address-card<%= a.is_default ? ' is-default' : '' %>">
+        <div class="address-card-head">
+          <strong><%= a.label || tt('Address', 'ঠিকানা') %></strong>
+          <% if (a.is_default) { %><span class="badge badge-pink badge-xs"><%= tt('Default', 'ডিফল্ট') %></span><% } %>
+        </div>
+        <p><strong><%= a.full_name %></strong><br><%= a.phone %><br><%= a.address_line %><br><%= a.area %>, <%= districtLabel(a.district) %></p>
+        <div class="btn-row">
+          <a class="btn btn-xs btn-light" href="/account/addresses/<%= a.id %>/edit"><%- icon('edit', 'i-xs') %> <%= tt('Edit', 'সম্পাদনা') %></a>
+          <% if (!a.is_default) { %>
+          <form action="/account/addresses/<%= a.id %>/default" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost" type="submit"><%= tt('Make default', 'ডিফল্ট করুন') %></button></form>
+          <% } %>
+          <form action="/account/addresses/<%= a.id %>/delete" method="post" data-confirm="<%= tt('Delete this address?', 'ঠিকানাটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

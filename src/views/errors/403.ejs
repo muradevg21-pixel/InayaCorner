@@ -1,0 +1,6 @@
+<div class="container error-page">
+  <div class="error-code"><%- icon('lock') %></div>
+  <h1><%= tt('Access denied', 'প্রবেশাধিকার নেই') %></h1>
+  <p class="muted"><%= locals.message || tt('You do not have permission to view this page.', 'এই পেজটি দেখার অনুমতি আপনার নেই।') %></p>
+  <a class="btn btn-primary" href="/"><%- icon('home', 'i-sm') %> <%= tt('Back to home', 'হোমে ফিরে যান') %></a>
+</div>

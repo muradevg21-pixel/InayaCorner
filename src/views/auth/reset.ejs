@@ -1,0 +1,20 @@
+<div class="container auth-wrap">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <span class="auth-icon"><%- icon('lock') %></span>
+      <h1><%= tt('Set a new password', 'নতুন পাসওয়ার্ড সেট করুন') %></h1>
+    </div>
+    <% if (locals.invalid) { %>
+      <div class="alert alert-error"><%- icon('alert') %> <span><%= tt('This reset link is invalid or has expired.', 'এই রিসেট লিংকটি সঠিক নয় অথবা মেয়াদ শেষ।') %></span></div>
+      <a class="btn btn-primary btn-block" href="/forgot-password"><%= tt('Request a new link', 'নতুন লিংক চান') %></a>
+    <% } else { %>
+      <% if (locals.error) { %><div class="alert alert-error"><%- icon('alert') %> <span><%= error %></span></div><% } %>
+      <form method="post" class="stack">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label for="n-pass"><%= tt('New password', 'নতুন পাসওয়ার্ড') %></label><input id="n-pass" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+        <div class="field"><label for="n-pass2"><%= tt('Confirm new password', 'নতুন পাসওয়ার্ড নিশ্চিত করুন') %></label><input id="n-pass2" type="password" name="password_confirm" required minlength="8" autocomplete="new-password"></div>
+        <button type="submit" class="btn btn-primary btn-block"><%= tt('Update password', 'পাসওয়ার্ড আপডেট করুন') %></button>
+      </form>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="page-actions">
+  <p class="muted"><%= tt(`${list.length} subscribers (latest 1,000 shown)`, `${digits(list.length)} জন সাবস্ক্রাইবার (সর্বশেষ ১,০০০ জন দেখানো হচ্ছে)`) %></p>
+  <a class="btn btn-light btn-sm" href="/admin/newsletter/export.csv"><%- icon('download', 'i-sm') %> <%= tt('Export CSV', 'CSV এক্সপোর্ট') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table table-compact">
+    <thead><tr><th><%= tt('Email', 'ইমেইল') %></th><th><%= tt('Subscribed', 'সাবস্ক্রাইব করেছেন') %></th><th></th></tr></thead>
+    <tbody>
+      <% list.forEach(function (n) { %>
+      <tr><td><a href="mailto:<%= n.email %>"><%= n.email %></a></td><td><%= dateTime(n.created_at) %></td><td><form method="post" action="/admin/newsletter/<%= n.id %>/delete" data-confirm="<%= tt('Remove this subscriber?', 'এই সাবস্ক্রাইবার সরাবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="icon-btn text-danger" type="submit"><%- icon('trash', 'i-sm') %></button></form></td></tr>
+      <% }) %>
+      <% if (!list.length) { %><tr><td colspan="3" class="muted"><%= tt('No subscribers yet.', 'এখনো কোনো সাবস্ক্রাইবার নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>

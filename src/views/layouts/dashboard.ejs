@@ -1,0 +1,113 @@
+<%
+  const isAdminArea = locals.area === 'admin';
+  const navItem = function (href, ic, label, key, badge) {
+    return '<a href="' + href + '" class="' + (locals.section === key ? 'active' : '') + '">' + icon(ic) + '<span>' + h.escapeHtml(label) + '</span>' + (badge ? '<b class="nav-badge">' + h.escapeHtml(digits(badge)) + '</b>' : '') + '</a>';
+  };
+  const ac = locals.adminCounts || {};
+%>
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | <%= isAdminArea ? tt('Admin', 'অ্যাডমিন') : tt('Seller Center', 'সেলার সেন্টার') %> · <%= s.site_name %></title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141216">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/main.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/dashboard.css?v=<%= assetV %>">
+</head>
+<body class="dash-body lang-<%= lang %>">
+<div class="dash">
+  <aside class="dash-side" id="dash-side" aria-label="<%= tt('Dashboard menu', 'ড্যাশবোর্ড মেনু') %>">
+    <a class="dash-logo" href="<%= isAdminArea ? '/admin' : '/seller' %>"><img src="<%= s.logo_light %>" alt="<%= s.site_name %>" width="170" height="47"></a>
+    <div class="dash-role">
+      <% if (user.role === 'owner') { %><span class="role-badge role-owner"><%- icon('crown', 'i-xs') %> <%= tt('Owner', 'মালিক') %></span>
+      <% } else if (user.role === 'admin') { %><span class="role-badge role-admin"><%- icon('shield', 'i-xs') %> <%= tt('Admin', 'অ্যাডমিন') %></span>
+      <% } else { %><span class="role-badge role-seller"><%- icon('store', 'i-xs') %> <%= tt('Seller Center', 'সেলার সেন্টার') %></span><% } %>
+    </div>
+    <nav class="dash-nav">
+      <% if (isAdminArea) { %>
+        <%- navItem('/admin', 'dashboard', tt('Dashboard', 'ড্যাশবোর্ড'), 'dashboard') %>
+        <% if (can('orders')) { %><%- navItem('/admin/orders', 'package', tt('Orders', 'অর্ডার'), 'orders', ac.pendingOrders) %><% } %>
+        <% if (can('products')) { %>
+          <%- navItem('/admin/products', 'tag', tt('Products', 'পণ্য'), 'products', ac.pendingProducts) %>
+          <%- navItem('/admin/stock', 'layers', tt('Price & stock', 'দাম ও স্টক'), 'stock') %>
+        <% } %>
+        <% if (can('categories')) { %><%- navItem('/admin/categories', 'grid', tt('Categories', 'ক্যাটাগরি'), 'categories') %><% } %>
+        <% if (can('sellers') || can('customers')) { %><div class="dash-nav-title"><%= tt('People', 'ব্যবহারকারী') %></div><% } %>
+        <% if (can('sellers')) { %><%- navItem('/admin/sellers', 'store', tt('Sellers', 'সেলার'), 'sellers') %><% } %>
+        <% if (can('customers')) { %><%- navItem('/admin/customers', 'users', tt('Customers', 'কাস্টমার'), 'customers') %><% } %>
+        <% if (can('banners') || can('marketing')) { %><div class="dash-nav-title"><%= tt('Marketing', 'মার্কেটিং') %></div><% } %>
+        <% if (can('banners')) { %><%- navItem('/admin/banners', 'image', tt('Banners', 'ব্যানার'), 'banners') %><% } %>
+        <% if (can('marketing')) { %>
+          <%- navItem('/admin/flash-sales', 'zap', tt('Flash sales', 'ফ্ল্যাশ সেল'), 'flash') %>
+          <%- navItem('/admin/coupons', 'percent', tt('Coupons', 'কুপন'), 'coupons') %>
+          <%- navItem('/admin/newsletter', 'mail', tt('Newsletter', 'নিউজলেটার'), 'newsletter') %>
+        <% } %>
+        <% if (can('reviews') || can('content') || can('reports')) { %><div class="dash-nav-title"><%= tt('Content & insights', 'কনটেন্ট ও রিপোর্ট') %></div><% } %>
+        <% if (can('reviews')) { %><%- navItem('/admin/reviews', 'message', tt('Reviews', 'রিভিউ'), 'reviews', ac.pendingReviews) %><% } %>
+        <% if (can('content')) { %>
+          <%- navItem('/admin/content', 'edit', tt('Website content', 'ওয়েবসাইট কনটেন্ট'), 'content') %>
+          <%- navItem('/admin/pages', 'file', tt('Pages', 'পেজ'), 'pages') %>
+          <%- navItem('/admin/messages', 'inbox', tt('Messages', 'বার্তা'), 'messages', ac.unreadMessages) %>
+        <% } %>
+        <% if (can('reports')) { %><%- navItem('/admin/reports', 'chart', tt('Reports', 'রিপোর্ট'), 'reports') %><% } %>
+        <% if (user.role === 'owner') { %>
+          <div class="dash-nav-title"><%= tt('Owner', 'মালিক') %></div>
+          <%- navItem('/admin/admins', 'shield', tt('Admins & permissions', 'অ্যাডমিন ও অনুমতি'), 'admins') %>
+          <%- navItem('/admin/settings', 'settings', tt('Website settings', 'ওয়েবসাইট সেটিংস'), 'settings') %>
+          <%- navItem('/admin/audit', 'activity', tt('Activity log', 'কার্যক্রম লগ'), 'audit') %>
+        <% } %>
+      <% } else { %>
+        <%- navItem('/seller', 'dashboard', tt('Dashboard', 'ড্যাশবোর্ড'), 'overview') %>
+        <%- navItem('/seller/products', 'tag', tt('My products', 'আমার পণ্য'), 'products') %>
+        <%- navItem('/seller/products/new', 'plus', tt('Add product', 'পণ্য যোগ করুন'), 'new') %>
+        <%- navItem('/seller/orders', 'package', tt('Orders', 'অর্ডার'), 'orders') %>
+        <%- navItem('/seller/profile', 'store', tt('Shop profile', 'শপ প্রোফাইল'), 'profile') %>
+      <% } %>
+    </nav>
+    <div class="dash-side-foot">
+      <a href="/" target="_blank" rel="noopener"><%- icon('external', 'i-sm') %> <%= tt('View store', 'স্টোর দেখুন') %></a>
+    </div>
+  </aside>
+  <div class="dash-overlay" data-dash-close hidden></div>
+
+  <div class="dash-main">
+    <header class="dash-top">
+      <button class="icon-btn dash-toggle" type="button" data-dash-toggle aria-label="<%= tt('Menu', 'মেনু') %>"><%- icon('menu') %></button>
+      <h1 class="dash-title"><%= title %></h1>
+      <div class="dash-top-actions">
+        <div class="lang-switch lang-switch-sm">
+          <a href="/lang/bn?next=<%= encodeURIComponent(url) %>" class="<%= lang === 'bn' ? 'active' : '' %>">বাং</a>
+          <a href="/lang/en?next=<%= encodeURIComponent(url) %>" class="<%= lang === 'en' ? 'active' : '' %>">EN</a>
+        </div>
+        <div class="dash-user" data-dropdown>
+          <button type="button" class="dash-user-btn" data-dropdown-toggle aria-haspopup="true">
+            <span class="avatar"><%= user.name.trim().charAt(0) %></span>
+            <span class="hide-sm"><%= user.name %></span><%- icon('chevron-down', 'i-sm') %>
+          </button>
+          <div class="dropdown dropdown-right" role="menu">
+            <a href="<%= isAdminArea ? '/admin/profile' : '/seller/profile' %>"><%- icon('user') %> <%= tt('My profile', 'আমার প্রোফাইল') %></a>
+            <a href="/" target="_blank" rel="noopener"><%- icon('external') %> <%= tt('View store', 'স্টোর দেখুন') %></a>
+            <form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" class="dropdown-btn"><%- icon('logout') %> <%= tt('Log out', 'লগআউট') %></button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="dash-content">
+      <% if (isAdminArea && locals.demoAccounts) { %>
+        <div class="alert alert-warning"><%- icon('alert') %> <span><%= tt('Demo accounts and sample data are present. Remove them before going live:', 'ডেমো অ্যাকাউন্ট ও নমুনা ডেটা আছে। লাইভ করার আগে মুছে ফেলুন:') %> <% if (user.role === 'owner') { %><a href="/admin/settings#demo"><strong><%= tt('Website settings → Remove demo data', 'ওয়েবসাইট সেটিংস → ডেমো ডেটা মুছুন') %></strong></a><% } else { %><%= tt('ask the Owner.', 'মালিককে জানান।') %><% } %></span></div>
+      <% } %>
+      <%- include('partials/flash') %>
+      <%- body %>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
+<script type="application/json" id="ic-config"><%- JSON.stringify({ lang, csrf, t: { confirm: tt('Are you sure?', 'আপনি কি নিশ্চিত?'), error: tt('Something went wrong.', 'কিছু একটা সমস্যা হয়েছে।'), copied: tt('Copied!', 'কপি হয়েছে!') } }).replace(/</g, '\\u003c') %></script>
+<script src="/js/app.js?v=<%= assetV %>" defer></script>
+<script src="/js/dashboard.js?v=<%= assetV %>" defer></script>
+</body>
+</html>

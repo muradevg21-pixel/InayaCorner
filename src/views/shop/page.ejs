@@ -1,0 +1,10 @@
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><span aria-current="page"><%= L(page, 'title') %></span></nav>
+</div>
+<div class="container narrow">
+  <article class="card cms-page">
+    <h1 class="page-title"><%= L(page, 'title') %></h1>
+    <div class="rich-text"><%- h.renderText(L(page, 'content')) %></div>
+    <p class="muted small"><%= tt('Last updated', 'সর্বশেষ হালনাগাদ') %>: <%= date(page.updated_at) %></p>
+  </article>
+</div>

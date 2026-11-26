@@ -1,0 +1,30 @@
+<div class="page-actions">
+  <p class="muted"><%= tt('Hero slides appear in the homepage slider; promo banners appear as offer cards. Use arrows to reorder.', 'হিরো স্লাইড হোমপেজের স্লাইডারে এবং প্রোমো ব্যানার অফার কার্ড হিসেবে দেখায়। ক্রম পরিবর্তনে তীর ব্যবহার করুন।') %></p>
+  <a class="btn btn-primary" href="/admin/banners/new"><%- icon('plus', 'i-sm') %> <%= tt('Add banner', 'ব্যানার যোগ করুন') %></a>
+</div>
+<% ['hero', 'promo'].forEach(function (pos) { const items = list.filter(function (b) { return b.position === pos; }); %>
+<section class="card">
+  <h2 class="card-title"><%= pos === 'hero' ? tt('Homepage slider', 'হোমপেজ স্লাইডার') : tt('Promo banners', 'প্রোমো ব্যানার') %></h2>
+  <div class="banner-list">
+  <% items.forEach(function (b, i) { %>
+    <div class="banner-row<%= b.is_active ? '' : ' is-off' %>">
+      <img src="<%= b.image %>" alt="" width="240" height="90" loading="lazy">
+      <div class="banner-info">
+        <strong><%= L(b, 'title') || tt('(image only)', '(শুধু ছবি)') %></strong>
+        <small class="muted"><%= L(b, 'subtitle') %></small>
+        <small class="muted"><%- icon('external', 'i-xs') %> <%= b.link || '—' %></small>
+      </div>
+      <span class="badge <%= b.is_active ? 'badge-success' : 'badge-muted' %>"><%= b.is_active ? tt('Active', 'সক্রিয়') : tt('Inactive', 'নিষ্ক্রিয়') %></span>
+      <div class="actions">
+        <form method="post" action="/admin/banners/<%= b.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="up"><button class="icon-btn" type="submit" <%= i === 0 ? 'disabled' : '' %> aria-label="<%= tt('Move up', 'উপরে') %>"><%- icon('arrow-up', 'i-sm') %></button></form>
+        <form method="post" action="/admin/banners/<%= b.id %>/move"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="dir" value="down"><button class="icon-btn" type="submit" <%= i === items.length - 1 ? 'disabled' : '' %> aria-label="<%= tt('Move down', 'নিচে') %>"><%- icon('arrow-down', 'i-sm') %></button></form>
+        <form method="post" action="/admin/banners/<%= b.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-light" type="submit"><%= b.is_active ? tt('Deactivate', 'নিষ্ক্রিয় করুন') : tt('Activate', 'সক্রিয় করুন') %></button></form>
+        <a class="btn btn-xs btn-light" href="/admin/banners/<%= b.id %>/edit"><%- icon('edit', 'i-xs') %></a>
+        <form method="post" action="/admin/banners/<%= b.id %>/delete" data-confirm="<%= tt('Delete this banner?', 'ব্যানারটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+      </div>
+    </div>
+  <% }) %>
+  <% if (!items.length) { %><p class="muted"><%= tt('No banners yet.', 'এখনো কোনো ব্যানার নেই।') %></p><% } %>
+  </div>
+</section>
+<% }) %>

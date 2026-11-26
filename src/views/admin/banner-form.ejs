@@ -1,0 +1,33 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/banners"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card form-narrow" method="post" action="<%= banner.id ? '/admin/banners/' + banner.id : '/admin/banners' %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Position', 'অবস্থান') %></label>
+      <select name="position">
+        <option value="hero" <%= banner.position === 'hero' ? 'selected' : '' %>><%= tt('Homepage slider (1600×600)', 'হোমপেজ স্লাইডার (১৬০০×৬০০)') %></option>
+        <option value="promo" <%= banner.position === 'promo' ? 'selected' : '' %>><%= tt('Promo card (800×400)', 'প্রোমো কার্ড (৮০০×৪০০)') %></option>
+      </select>
+    </div>
+    <div class="field"><label><%= tt('Text colour', 'লেখার রং') %></label>
+      <select name="theme">
+        <option value="dark" <%= banner.theme === 'dark' ? 'selected' : '' %>><%= tt('Dark text (for light images)', 'গাঢ় লেখা (হালকা ছবির জন্য)') %></option>
+        <option value="light" <%= banner.theme === 'light' ? 'selected' : '' %>><%= tt('Light text (for dark images)', 'হালকা লেখা (গাঢ় ছবির জন্য)') %></option>
+      </select>
+    </div>
+    <div class="field"><label><%= tt('Title (English)', 'শিরোনাম (ইংরেজি)') %></label><input name="title_en" value="<%= banner.title_en || '' %>" maxlength="120"></div>
+    <div class="field"><label><%= tt('Title (Bangla)', 'শিরোনাম (বাংলা)') %></label><input name="title_bn" value="<%= banner.title_bn || '' %>" maxlength="120"></div>
+    <div class="field"><label><%= tt('Subtitle (English)', 'সাবটাইটেল (ইংরেজি)') %></label><input name="subtitle_en" value="<%= banner.subtitle_en || '' %>" maxlength="250"></div>
+    <div class="field"><label><%= tt('Subtitle (Bangla)', 'সাবটাইটেল (বাংলা)') %></label><input name="subtitle_bn" value="<%= banner.subtitle_bn || '' %>" maxlength="250"></div>
+    <div class="field"><label><%= tt('Button text (English)', 'বাটনের লেখা (ইংরেজি)') %></label><input name="button_en" value="<%= banner.button_en || '' %>" maxlength="40"></div>
+    <div class="field"><label><%= tt('Button text (Bangla)', 'বাটনের লেখা (বাংলা)') %></label><input name="button_bn" value="<%= banner.button_bn || '' %>" maxlength="40"></div>
+    <div class="field field-full"><label><%= tt('Link (e.g. /category/sarees or /flash-sale)', 'লিংক (যেমন /category/sarees বা /flash-sale)') %></label><input name="link" value="<%= banner.link || '' %>" maxlength="300"></div>
+    <div class="field field-full"><label><%= tt('Banner image', 'ব্যানারের ছবি') %><%= banner.id ? '' : ' *' %></label>
+      <% if (banner.image) { %><img src="<%= banner.image %>" alt="" class="banner-preview" width="480" height="180"><% } %>
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" <%= banner.id ? '' : 'required' %>>
+      <small class="hint"><%= tt('Leave the title empty if your image already contains text.', 'ছবিতে আগে থেকেই লেখা থাকলে শিরোনাম ফাঁকা রাখুন।') %></small>
+    </div>
+  </div>
+  <label class="switch"><input type="checkbox" name="is_active" value="1" <%= banner.is_active ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Active', 'সক্রিয়') %></span></label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= tt('Save banner', 'ব্যানার সংরক্ষণ করুন') %></button></div>
+</form>

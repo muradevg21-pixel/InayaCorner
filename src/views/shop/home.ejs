@@ -1,0 +1,175 @@
+<!-- Hero slider -->
+<% if (banners.length) { %>
+<section class="hero container" aria-roledescription="carousel" aria-label="<%= tt('Featured offers', 'বিশেষ অফার') %>">
+  <div class="slider" data-slider data-interval="5500">
+    <div class="slides">
+      <% banners.forEach(function (b, i) { %>
+      <div class="slide theme-<%= b.theme %><%= i === 0 ? ' is-active' : '' %>" role="group" aria-roledescription="slide" aria-label="<%= digits(i + 1) %> / <%= digits(banners.length) %>">
+        <img src="<%= b.image %>" alt="<%= L(b, 'title') %>" width="1600" height="600" <%- i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %>>
+        <% if (L(b, 'title')) { %>
+        <div class="slide-content">
+          <span class="slide-eyebrow"><%- icon('sparkles', 'i-sm') %> InayaCorner</span>
+          <h2 class="slide-title"><%= L(b, 'title') %></h2>
+          <% if (L(b, 'subtitle')) { %><p class="slide-sub"><%= L(b, 'subtitle') %></p><% } %>
+          <% if (b.link) { %><a class="btn btn-primary btn-lg" href="<%= b.link %>"><%= L(b, 'button') || tt('Shop now', 'এখনই কিনুন') %> <%- icon('arrow-right', 'i-sm') %></a><% } %>
+        </div>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <% if (banners.length > 1) { %>
+    <button type="button" class="slider-arrow prev" data-slide-prev aria-label="<%= tt('Previous slide', 'আগের স্লাইড') %>"><%- icon('chevron-left') %></button>
+    <button type="button" class="slider-arrow next" data-slide-next aria-label="<%= tt('Next slide', 'পরের স্লাইড') %>"><%- icon('chevron-right') %></button>
+    <div class="slider-dots">
+      <% banners.forEach(function (b, i) { %><button type="button" class="<%= i === 0 ? 'active' : '' %>" data-slide-to="<%= i %>" aria-label="<%= tt('Go to slide', 'স্লাইড') %> <%= digits(i + 1) %>"></button><% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<!-- Trust strip -->
+<section class="container trust-strip reveal">
+  <div class="trust-item"><span class="trust-icon"><%- icon('cash') %></span><div><strong><%= tt('Cash on Delivery', 'ক্যাশ অন ডেলিভারি') %></strong><small><%= tt('All over Bangladesh', 'সারা বাংলাদেশে') %></small></div></div>
+  <div class="trust-item"><span class="trust-icon"><%- icon('truck') %></span><div><strong><%= tt('Fast delivery', 'দ্রুত ডেলিভারি') %></strong><small><%= Number(s.free_shipping_min) > 0 ? tt(`Free over ${money(s.free_shipping_min)}`, `${money(s.free_shipping_min)}+ অর্ডারে ফ্রি`) : tt('Nationwide courier', 'সারাদেশে কুরিয়ার') %></small></div></div>
+  <div class="trust-item"><span class="trust-icon"><%- icon('refresh') %></span><div><strong><%= tt('Easy returns', 'সহজ রিটার্ন') %></strong><small><%= tt('3-day return policy', '৩ দিনের রিটার্ন সুবিধা') %></small></div></div>
+  <div class="trust-item"><span class="trust-icon"><%- icon('headset') %></span><div><strong><%= L(s, 'support_hours') %></strong><small>WhatsApp <%= s.whatsapp %></small></div></div>
+</section>
+
+<!-- Featured categories -->
+<% if (featuredCats.length) { %>
+<section class="section container reveal">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title"><span class="section-icon"><%- icon('grid') %></span><%= tt('Shop by category', 'ক্যাটাগরি অনুযায়ী কেনাকাটা') %></h2>
+      <p class="section-sub"><%= tt('Fashion & lifestyle picks for everyone', 'সবার জন্য ফ্যাশন ও লাইফস্টাইল') %></p>
+    </div>
+    <a class="link-more" href="/shop"><%= tt('View all', 'সব দেখুন') %> <%- icon('arrow-right', 'i-sm') %></a>
+  </div>
+  <div class="cat-grid">
+    <% featuredCats.forEach(function (c) { %>
+    <a class="cat-item" href="/category/<%= c.slug %>">
+      <span class="cat-img"><img src="<%= c.image || '/img/placeholder.svg' %>" alt="" width="120" height="120" loading="lazy"></span>
+      <span class="cat-name"><%= L(c, 'name') %></span>
+    </a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- Flash sale -->
+<% if (flashSale && flashItems.length) { %>
+<section class="section container reveal" id="flash-sale">
+  <div class="flash-box">
+    <div class="flash-head">
+      <div class="flash-title">
+        <span class="flash-bolt"><%- icon('zap') %></span>
+        <div>
+          <h2><%= L(flashSale, 'title') %></h2>
+          <p><%= tt('Hurry! Limited stock at these prices.', 'তাড়াতাড়ি করুন! সীমিত স্টক।') %></p>
+        </div>
+      </div>
+      <div class="countdown" data-countdown="<%= h.parseUtc(flashSale.ends_at).toISOString() %>" aria-label="<%= tt('Ends in', 'শেষ হবে') %>">
+        <span class="countdown-label"><%= tt('Ends in', 'শেষ হতে বাকি') %></span>
+        <span class="cd-box"><b data-cd="d">00</b><small><%= tt('Days', 'দিন') %></small></span>
+        <span class="cd-box"><b data-cd="h">00</b><small><%= tt('Hrs', 'ঘণ্টা') %></small></span>
+        <span class="cd-box"><b data-cd="m">00</b><small><%= tt('Min', 'মিনিট') %></small></span>
+        <span class="cd-box"><b data-cd="s">00</b><small><%= tt('Sec', 'সেকেন্ড') %></small></span>
+      </div>
+      <a class="btn btn-light btn-sm" href="/flash-sale"><%= tt('Shop all deals', 'সব অফার দেখুন') %> <%- icon('arrow-right', 'i-sm') %></a>
+    </div>
+    <div class="scroller" data-scroller>
+      <% flashItems.forEach(function (p) { %><%- include('partials/product-card', { p }) %><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/product-section', { items: trending, stitle: tt('Trending now', 'এখন ট্রেন্ডিং'), sicon: 'flame', ssub: tt('What everyone is loving this week', 'এই সপ্তাহে সবার পছন্দ'), slink: '/trending', slayout: 'scroller', sid: 'trending' }) %>
+
+<!-- Brand story -->
+<section class="section container reveal">
+  <div class="brand-story">
+    <div class="brand-story-media">
+      <img src="/img/brand/inaya-corner-banner.jpg" alt="InayaCorner" width="1536" height="1024" loading="lazy">
+    </div>
+    <div class="brand-story-text">
+      <span class="eyebrow"><%- icon('crown', 'i-sm') %> <%= tt('Our story', 'আমাদের গল্প') %></span>
+      <h2><%= L(s, 'brand_story_title') %></h2>
+      <p><%= L(s, 'brand_story_text') %></p>
+      <blockquote>“<%= s.tagline_bn %>”</blockquote>
+      <p class="founder"><%= tt('Founder', 'প্রতিষ্ঠাতা') %>: <strong><%= lang === 'bn' ? 'উম্মে সালমা লিমা' : s.owner_name %></strong></p>
+      <div class="brand-story-actions">
+        <a class="btn btn-primary" href="/page/about-us"><%= tt('Read our story', 'আমাদের সম্পর্কে জানুন') %></a>
+        <a class="btn btn-outline" href="/store/inayacorner-official"><%- icon('store', 'i-sm') %> <%= tt('Official store', 'অফিসিয়াল স্টোর') %></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/product-section', { items: bestSellers, stitle: tt('Best sellers', 'বেস্ট সেলার'), sicon: 'award', ssub: tt('Customer favourites, loved again and again', 'বারবার পছন্দের তালিকায়'), slink: '/best-sellers', slayout: 'grid' }) %>
+
+<!-- Promo banners -->
+<% if (promos.length) { %>
+<section class="section container reveal">
+  <div class="promo-grid">
+    <% promos.forEach(function (b) { %>
+    <a class="promo-card theme-<%= b.theme %>" href="<%= b.link || '/shop' %>">
+      <img src="<%= b.image %>" alt="" width="800" height="400" loading="lazy">
+      <span class="promo-text">
+        <strong><%= L(b, 'title') %></strong>
+        <% if (L(b, 'subtitle')) { %><small><%= L(b, 'subtitle') %></small><% } %>
+        <span class="promo-cta"><%= L(b, 'button') || tt('Shop', 'দেখুন') %> <%- icon('arrow-right', 'i-sm') %></span>
+      </span>
+    </a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/product-section', { items: offers, stitle: tt('Special offers', 'স্পেশাল অফার'), sicon: 'percent', ssub: tt('Big savings on selected products', 'বাছাই করা পণ্যে বড় ছাড়'), slink: '/offers', slayout: 'scroller' }) %>
+<%- include('partials/product-section', { items: newArrivals, stitle: tt('New arrivals', 'নতুন কালেকশন'), sicon: 'sparkles', ssub: tt('Fresh styles just landed', 'একদম নতুন স্টাইল'), slink: '/new-arrivals', slayout: 'grid' }) %>
+<%- include('partials/product-section', { items: recommended, stitle: tt('Recommended for you', 'আপনার জন্য বাছাই করা'), sicon: 'heart', ssub: tt('Picked based on what you browse', 'আপনার পছন্দ অনুযায়ী'), slayout: 'scroller' }) %>
+
+<!-- Customer reviews -->
+<% if (reviews.length) { %>
+<section class="section container reveal">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title"><span class="section-icon"><%- icon('message') %></span><%= tt('What our customers say', 'আমাদের কাস্টমাররা যা বলেন') %></h2>
+      <p class="section-sub"><%= tt('Real reviews from verified buyers', 'যাচাইকৃত ক্রেতাদের মতামত') %></p>
+    </div>
+  </div>
+  <div class="reviews-grid">
+    <% reviews.forEach(function (r) { %>
+    <figure class="review-card">
+      <div class="review-top"><%- include('partials/stars', { rating: r.rating }) %><% if (r.is_verified) { %><span class="verified"><%- icon('check-circle', 'i-xs') %> <%= tt('Verified buyer', 'যাচাইকৃত ক্রেতা') %></span><% } %></div>
+      <blockquote><%= r.comment %></blockquote>
+      <figcaption>
+        <span class="avatar"><%= r.author_name.trim().charAt(0) %></span>
+        <span><strong><%= r.author_name %></strong><a href="/p/<%= r.slug %>"><%= L(r, 'name') %></a></span>
+      </figcaption>
+    </figure>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<!-- Newsletter -->
+<section class="container reveal" id="newsletter">
+  <div class="newsletter">
+    <div class="newsletter-text">
+      <span class="newsletter-icon"><%- icon('mail') %></span>
+      <div>
+        <h2><%= L(s, 'newsletter_title') %></h2>
+        <p><%= L(s, 'newsletter_text') %></p>
+      </div>
+    </div>
+    <form class="newsletter-form" action="/newsletter" method="post" data-newsletter>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="sr-only" for="nl-email"><%= tt('Email address', 'ইমেইল ঠিকানা') %></label>
+      <input id="nl-email" type="email" name="email" required placeholder="<%= tt('Your email address', 'আপনার ইমেইল ঠিকানা') %>" maxlength="120">
+      <button class="btn btn-dark" type="submit"><%- icon('send', 'i-sm') %> <%= tt('Subscribe', 'সাবস্ক্রাইব') %></button>
+    </form>
+  </div>
+</section>

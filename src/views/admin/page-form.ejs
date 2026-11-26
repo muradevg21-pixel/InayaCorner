@@ -1,0 +1,17 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/pages"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card" method="post" action="<%= pg.id ? '/admin/pages/' + pg.id : '/admin/pages' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Title (English)', 'শিরোনাম (ইংরেজি)') %> *</label><input name="title_en" value="<%= pg.title_en || '' %>" required maxlength="150"></div>
+    <div class="field"><label><%= tt('Title (Bangla)', 'শিরোনাম (বাংলা)') %> *</label><input name="title_bn" value="<%= pg.title_bn || '' %>" required maxlength="150"></div>
+    <div class="field"><label><%= tt('Content (English)', 'কনটেন্ট (ইংরেজি)') %></label><textarea name="content_en" rows="16"><%= pg.content_en || '' %></textarea></div>
+    <div class="field"><label><%= tt('Content (Bangla)', 'কনটেন্ট (বাংলা)') %></label><textarea name="content_bn" rows="16"><%= pg.content_bn || '' %></textarea></div>
+    <div class="field"><label><%= tt('URL slug', 'URL স্লাগ') %></label><input name="slug" value="<%= pg.slug || '' %>" maxlength="80"></div>
+    <div class="field"><label><%= tt('Sort order', 'ক্রম') %></label><input type="number" name="sort_order" value="<%= pg.sort_order || 0 %>"></div>
+  </div>
+  <p class="hint"><%- icon('info', 'i-xs') %> <%= tt('Formatting: "## " heading, "- " bullet list, **bold**. HTML is not allowed (for safety).', 'ফরম্যাটিং: "## " শিরোনাম, "- " বুলেট তালিকা, **বোল্ড**। নিরাপত্তার জন্য HTML অনুমোদিত নয়।') %></p>
+  <label class="switch"><input type="checkbox" name="is_active" value="1" <%= pg.is_active ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Published', 'প্রকাশিত') %></span></label>
+  <label class="switch"><input type="checkbox" name="show_in_footer" value="1" <%= pg.show_in_footer ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Show link in footer', 'ফুটারে লিংক দেখান') %></span></label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= tt('Save page', 'পেজ সংরক্ষণ করুন') %></button></div>
+</form>

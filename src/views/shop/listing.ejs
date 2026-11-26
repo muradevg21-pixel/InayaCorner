@@ -1,0 +1,145 @@
+<%
+  const activeChips = [];
+  if (filters.q) activeChips.push([tt('Search', 'খোঁজ') + ': ' + filters.q, { q: null }]);
+  if (filters.min) activeChips.push([tt('Min', 'সর্বনিম্ন') + ' ' + money(filters.min), { min: null }]);
+  if (filters.max) activeChips.push([tt('Max', 'সর্বোচ্চ') + ' ' + money(filters.max), { max: null }]);
+  if (filters.rating) activeChips.push([digits(filters.rating) + '★ ' + tt('& up', 'এবং বেশি'), { rating: null }]);
+  if (filters.inStock) activeChips.push([tt('In stock', 'স্টকে আছে'), { stock: null }]);
+  if (filters.onSale && !lockedSale) activeChips.push([tt('On sale', 'ছাড়ে'), { sale: null }]);
+%>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="<%= tt('Breadcrumb', 'ব্রেডক্রাম্ব') %>">
+    <a href="/"><%= tt('Home', 'হোম') %></a>
+    <% if (catPath.length) { catPath.forEach(function (c, i) { %><span>/</span><% if (i < catPath.length - 1) { %><a href="/category/<%= c.slug %>"><%= L(c, 'name') %></a><% } else { %><span aria-current="page"><%= L(c, 'name') %></span><% } %><% }) } else { %><span>/</span><span aria-current="page"><%= heading %></span><% } %>
+  </nav>
+
+  <% if (seller) { %>
+  <div class="store-hero">
+    <span class="store-logo"><% if (seller.logo) { %><img src="<%= seller.logo %>" alt=""><% } else { %><%- icon('store') %><% } %></span>
+    <div>
+      <h1><%= seller.shop_name %> <% if (seller.is_official) { %><span class="badge badge-pink"><%- icon('check-circle', 'i-xs') %> <%= tt('Official', 'অফিসিয়াল') %></span><% } %></h1>
+      <% if (subheading) { %><p><%= subheading %></p><% } %>
+      <small class="muted"><%= tt('On InayaCorner since', 'InayaCorner-এ যুক্ত') %> <%= date(seller.joined) %></small>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="page-title-row">
+    <div>
+      <h1 class="page-title"><% if (flashSale) { %><span class="text-pink"><%- icon('zap') %></span> <% } %><%= heading %></h1>
+      <% if (subheading) { %><p class="page-sub"><%= subheading %></p><% } %>
+    </div>
+    <% if (flashSale) { %>
+    <div class="countdown countdown-dark" data-countdown="<%= h.parseUtc(flashSale.ends_at).toISOString() %>">
+      <span class="countdown-label"><%= tt('Ends in', 'শেষ হতে বাকি') %></span>
+      <span class="cd-box"><b data-cd="d">00</b><small><%= tt('Days', 'দিন') %></small></span>
+      <span class="cd-box"><b data-cd="h">00</b><small><%= tt('Hrs', 'ঘণ্টা') %></small></span>
+      <span class="cd-box"><b data-cd="m">00</b><small><%= tt('Min', 'মিনিট') %></small></span>
+      <span class="cd-box"><b data-cd="s">00</b><small><%= tt('Sec', 'সেকেন্ড') %></small></span>
+    </div>
+    <% } %>
+  </div>
+  <% } %>
+
+  <% if (category && category.children && category.children.filter(function (c) { return c.is_active; }).length) { %>
+  <div class="chip-row">
+    <% category.children.filter(function (c) { return c.is_active; }).forEach(function (c) { %>
+      <a class="chip chip-cat" href="/category/<%= c.slug %>"><%= L(c, 'name') %></a>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<div class="container listing">
+  <aside class="filters" id="filters" data-filters aria-label="<%= tt('Filters', 'ফিল্টার') %>">
+    <div class="filters-head only-mobile">
+      <strong><%- icon('filter') %> <%= tt('Filters', 'ফিল্টার') %></strong>
+      <button type="button" class="icon-btn" data-filters-close aria-label="<%= tt('Close', 'বন্ধ') %>"><%- icon('x') %></button>
+    </div>
+    <form method="get" action="<%= base %>">
+      <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+      <input type="hidden" name="sort" value="<%= sort %>">
+      <% if (!seller && !flashSale) { %>
+      <div class="filter-block">
+        <h3><%= tt('Categories', 'ক্যাটাগরি') %></h3>
+        <ul class="filter-cats">
+          <% navCats.forEach(function (c) { const on = category && (category.id === c.id || category.parent_id === c.id); %>
+            <li>
+              <a class="<%= category && category.id === c.id ? 'active' : '' %>" href="/category/<%= c.slug %><%= h.qs({ q: filters.q }) %>"><%= L(c, 'name') %></a>
+              <% if (on && c.children.length) { %>
+              <ul><% c.children.forEach(function (ch) { %><li><a class="<%= category && category.id === ch.id ? 'active' : '' %>" href="/category/<%= ch.slug %><%= h.qs({ q: filters.q }) %>"><%= L(ch, 'name') %></a></li><% }) %></ul>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+      <div class="filter-block">
+        <h3><%= tt('Price (৳)', 'দাম (৳)') %></h3>
+        <div class="price-inputs">
+          <input type="number" name="min" min="0" step="10" value="<%= filters.min || '' %>" placeholder="<%= tt('Min', 'সর্বনিম্ন') %>" aria-label="<%= tt('Minimum price', 'সর্বনিম্ন দাম') %>">
+          <span>–</span>
+          <input type="number" name="max" min="0" step="10" value="<%= filters.max || '' %>" placeholder="<%= tt('Max', 'সর্বোচ্চ') %>" aria-label="<%= tt('Maximum price', 'সর্বোচ্চ দাম') %>">
+        </div>
+        <div class="quick-prices">
+          <% [[0, 500], [500, 1000], [1000, 2500], [2500, 0]].forEach(function (r) { %>
+            <a class="chip" href="<%= h.qs(query, { min: r[0] || null, max: r[1] || null, page: null }) %>"><%= r[1] ? money(r[0]) + ' – ' + money(r[1]) : money(r[0]) + '+' %></a>
+          <% }) %>
+        </div>
+      </div>
+      <div class="filter-block">
+        <h3><%= tt('Customer rating', 'কাস্টমার রেটিং') %></h3>
+        <% [4, 3].forEach(function (r) { %>
+          <label class="check"><input type="radio" name="rating" value="<%= r %>" <%= filters.rating === r ? 'checked' : '' %>> <%- include('partials/stars', { rating: r }) %> <span><%= tt('& up', 'এবং বেশি') %></span></label>
+        <% }) %>
+        <label class="check"><input type="radio" name="rating" value="" <%= !filters.rating ? 'checked' : '' %>> <span><%= tt('Any rating', 'যেকোনো রেটিং') %></span></label>
+      </div>
+      <div class="filter-block">
+        <h3><%= tt('Availability', 'প্রাপ্যতা') %></h3>
+        <label class="check"><input type="checkbox" name="stock" value="1" <%= filters.inStock ? 'checked' : '' %>> <span><%= tt('In stock only', 'শুধু স্টকে থাকা পণ্য') %></span></label>
+        <% if (!lockedSale) { %><label class="check"><input type="checkbox" name="sale" value="1" <%= filters.onSale ? 'checked' : '' %>> <span><%= tt('On sale', 'ছাড়ে আছে') %></span></label><% } %>
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-block"><%= tt('Apply filters', 'ফিল্টার প্রয়োগ করুন') %></button>
+        <a class="btn btn-ghost btn-block" href="<%= base %><%= h.qs({ q: filters.q }) %>"><%= tt('Clear all', 'সব মুছুন') %></a>
+      </div>
+    </form>
+  </aside>
+  <div class="filters-overlay" data-filters-close hidden></div>
+
+  <div class="listing-main">
+    <div class="listing-toolbar">
+      <p class="result-count"><%= tt(`${result.total} products found`, `${digits(result.total)}টি পণ্য পাওয়া গেছে`) %></p>
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-light btn-sm only-mobile" data-filters-open><%- icon('filter', 'i-sm') %> <%= tt('Filters', 'ফিল্টার') %></button>
+        <form method="get" action="<%= base %>" class="sort-form">
+          <% Object.entries(query).forEach(function (kv) { if (kv[0] !== 'sort' && kv[0] !== 'page') { %><input type="hidden" name="<%= kv[0] %>" value="<%= kv[1] %>"><% } }) %>
+          <label for="sort" class="hide-sm"><%= tt('Sort by', 'সাজান') %></label>
+          <select id="sort" name="sort" data-autosubmit>
+            <% Object.entries(sortLabels).forEach(function (kv) { %><option value="<%= kv[0] %>" <%= sort === kv[0] ? 'selected' : '' %>><%= kv[1] %></option><% }) %>
+          </select>
+          <noscript><button class="btn btn-sm btn-light" type="submit"><%= tt('Sort', 'সাজান') %></button></noscript>
+        </form>
+      </div>
+    </div>
+
+    <% if (activeChips.length) { %>
+    <div class="chip-row active-filters">
+      <% activeChips.forEach(function (c) { %><a class="chip chip-active" href="<%= base %><%= h.qs(query, Object.assign({ page: null }, c[1])) %>"><%= c[0] %> <%- icon('x', 'i-xs') %></a><% }) %>
+    </div>
+    <% } %>
+
+    <% if (result.items.length) { %>
+      <div class="product-grid product-grid-listing">
+        <% result.items.forEach(function (p) { %><%- include('partials/product-card', { p }) %><% }) %>
+      </div>
+      <%- include('partials/pagination', { pg: result }) %>
+    <% } else { %>
+      <div class="empty-state">
+        <img src="/img/empty-search.svg" alt="" width="180" height="150">
+        <h2><%= tt('No products found', 'কোনো পণ্য পাওয়া যায়নি') %></h2>
+        <p><%= tt('Try a different search or remove some filters.', 'অন্য কিছু লিখে খুঁজুন অথবা কিছু ফিল্টার সরিয়ে দিন।') %></p>
+        <a class="btn btn-primary" href="/shop"><%= tt('Browse all products', 'সব পণ্য দেখুন') %></a>
+      </div>
+    <% } %>
+  </div>
+</div>

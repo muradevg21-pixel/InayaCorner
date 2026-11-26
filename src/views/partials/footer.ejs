@@ -1,0 +1,63 @@
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="<%= s.logo_light %>" alt="<%= s.site_name %>" width="210" height="58">
+        <p class="footer-tagline">“<%= s.tagline_bn %>”</p>
+        <p class="muted-light"><%= L(s, 'footer_about') %></p>
+        <div class="socials">
+          <a href="<%= s.facebook_url %>" target="_blank" rel="noopener" aria-label="Facebook"><%- icon('facebook') %></a>
+          <a href="<%= waNumberLink %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- icon('whatsapp') %></a>
+          <a href="<%= messengerLink %>" target="_blank" rel="noopener" aria-label="Messenger"><%- icon('messenger') %></a>
+          <a href="mailto:<%= s.email %>" aria-label="Email"><%- icon('mail') %></a>
+        </div>
+      </div>
+      <div>
+        <h4><%= tt('Shop', 'কেনাকাটা') %></h4>
+        <ul>
+          <li><a href="/shop"><%= tt('All products', 'সব পণ্য') %></a></li>
+          <li><a href="/new-arrivals"><%= tt('New arrivals', 'নতুন কালেকশন') %></a></li>
+          <li><a href="/best-sellers"><%= tt('Best sellers', 'বেস্ট সেলার') %></a></li>
+          <li><a href="/flash-sale"><%= tt('Flash sale', 'ফ্ল্যাশ সেল') %></a></li>
+          <li><a href="/offers"><%= tt('Special offers', 'স্পেশাল অফার') %></a></li>
+          <li><a href="/store/inayacorner-official"><%= tt('Official store', 'অফিসিয়াল স্টোর') %></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4><%= tt('Customer care', 'গ্রাহক সেবা') %></h4>
+        <ul>
+          <li><a href="/track"><%= tt('Track your order', 'অর্ডার ট্র্যাক করুন') %></a></li>
+          <% footerPages.forEach(function (p) { %><li><a href="/page/<%= p.slug %>"><%= L(p, 'title') %></a></li><% }) %>
+          <li><a href="/contact"><%= tt('Contact us', 'যোগাযোগ') %></a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4><%= tt('Get in touch', 'যোগাযোগ করুন') %></h4>
+        <ul>
+          <li><%- icon('map-pin') %> <span><%= L(s, 'address') %></span></li>
+          <li><%- icon('whatsapp') %> <a href="<%= waNumberLink %>" target="_blank" rel="noopener"><%= s.whatsapp %></a></li>
+          <li><%- icon('mail') %> <a href="mailto:<%= s.email %>"><%= s.email %></a></li>
+          <li><%- icon('clock') %> <span><%= L(s, 'support_hours') %></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-pay">
+    <div class="container footer-pay-inner">
+      <span><%= tt('We accept', 'পেমেন্ট মাধ্যম') %>:</span>
+      <span class="pay-badge pay-cod"><%- icon('cash') %> <%= tt('Cash on Delivery', 'ক্যাশ অন ডেলিভারি') %></span>
+      <span class="pay-badge pay-bkash">bKash</span>
+      <span class="pay-badge pay-nagad">Nagad</span>
+      <span class="pay-badge pay-rocket">Rocket</span>
+      <span class="pay-badge pay-card">VISA</span>
+      <span class="pay-badge pay-card">Mastercard</span>
+      <span class="pay-secure"><%- icon('lock') %> <%= tt('Secure checkout', 'নিরাপদ চেকআউট') %></span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© <%= digits(new Date().getFullYear()) %> <%= s.site_name %>. <%= tt('All rights reserved.', 'সর্বস্বত্ব সংরক্ষিত।') %></p>
+      <p><%= tt('Owner & Founder', 'মালিক ও প্রতিষ্ঠাতা') %>: <strong><%= lang === 'bn' ? 'উম্মে সালমা লিমা' : s.owner_name %></strong> · <%= tt('Made with', 'ভালোবাসায় তৈরি') %> <span class="text-pink">♥</span><%= lang === 'bn' ? '' : ' in Bangladesh' %></p>
+    </div>
+  </div>
+</footer>

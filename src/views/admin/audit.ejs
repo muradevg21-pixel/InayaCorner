@@ -1,0 +1,20 @@
+<div class="card">
+  <p class="muted small"><%= tt('Every important staff action is recorded here for the Owner.', 'স্টাফদের প্রতিটি গুরুত্বপূর্ণ কাজ মালিকের জন্য এখানে লিপিবদ্ধ থাকে।') %></p>
+  <div class="table-wrap"><table class="table table-compact">
+    <thead><tr><th><%= tt('When', 'সময়') %></th><th><%= tt('Who', 'কে') %></th><th><%= tt('Action', 'কাজ') %></th><th><%= tt('Target', 'লক্ষ্য') %></th><th><%= tt('Details', 'বিস্তারিত') %></th><th>IP</th></tr></thead>
+    <tbody>
+      <% list.forEach(function (a) { %>
+      <tr>
+        <td class="nowrap"><%= dateTime(a.created_at) %></td>
+        <td><%= a.name || '—' %><% if (a.role) { %> <small class="muted">(<%= roleLabel(a.role) %>)</small><% } %></td>
+        <td><code><%= a.action %></code></td>
+        <td><%= a.entity || '' %><%= a.entity_id ? ' #' + a.entity_id : '' %></td>
+        <td class="small muted wrap"><%= a.details || '' %></td>
+        <td class="small muted"><%= a.ip || '' %></td>
+      </tr>
+      <% }) %>
+      <% if (!list.length) { %><tr><td colspan="6" class="muted"><%= tt('No activity yet.', 'এখনো কোনো কার্যক্রম নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+  <%- include('partials/pagination', { pg }) %>
+</div>

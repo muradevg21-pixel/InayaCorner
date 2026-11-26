@@ -1,0 +1,23 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/coupons"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back', 'ফিরে যান') %></a></div>
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form class="card form-narrow" method="post" action="<%= coupon.id ? '/admin/coupons/' + coupon.id : '/admin/coupons' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-grid">
+    <div class="field"><label><%= tt('Code', 'কোড') %> *</label><input name="code" value="<%= coupon.code || '' %>" required maxlength="30" class="mono" style="text-transform: uppercase" placeholder="EID2026"></div>
+    <div class="field"><label><%= tt('Type', 'ধরন') %></label>
+      <select name="type"><option value="percent" <%= coupon.type === 'percent' ? 'selected' : '' %>><%= tt('Percentage (%)', 'শতাংশ (%)') %></option><option value="fixed" <%= coupon.type === 'fixed' ? 'selected' : '' %>><%= tt('Fixed amount (৳)', 'নির্দিষ্ট পরিমাণ (৳)') %></option></select>
+    </div>
+    <div class="field"><label><%= tt('Value', 'পরিমাণ') %> *</label><input type="number" name="value" value="<%= coupon.value || '' %>" min="1" step="1" required></div>
+    <div class="field"><label><%= tt('Max discount (৳, for %)', 'সর্বোচ্চ ছাড় (৳, % এর জন্য)') %></label><input type="number" name="max_discount" value="<%= coupon.max_discount || '' %>" min="0" step="1"></div>
+    <div class="field"><label><%= tt('Minimum order (৳)', 'ন্যূনতম অর্ডার (৳)') %></label><input type="number" name="min_order" value="<%= coupon.min_order || 0 %>" min="0" step="1"></div>
+    <div class="field"><label><%= tt('Total usage limit', 'মোট ব্যবহার সীমা') %></label><input type="number" name="usage_limit" value="<%= coupon.usage_limit || '' %>" min="1" step="1" placeholder="<%= tt('Unlimited', 'সীমাহীন') %>"></div>
+    <div class="field"><label><%= tt('Limit per customer', 'প্রতি কাস্টমারের সীমা') %></label><input type="number" name="per_user_limit" value="<%= coupon.per_user_limit || '' %>" min="1" step="1" placeholder="<%= tt('Unlimited', 'সীমাহীন') %>"></div>
+    <div></div>
+    <div class="field"><label><%= tt('Starts (Bangladesh time)', 'শুরু (বাংলাদেশ সময়)') %></label><input type="datetime-local" name="starts_at" value="<%= h.utcToDhakaInput(coupon.starts_at) %>"></div>
+    <div class="field"><label><%= tt('Ends (Bangladesh time)', 'শেষ (বাংলাদেশ সময়)') %></label><input type="datetime-local" name="ends_at" value="<%= h.utcToDhakaInput(coupon.ends_at) %>"></div>
+    <div class="field"><label><%= tt('Description (English)', 'বিবরণ (ইংরেজি)') %></label><input name="description_en" value="<%= coupon.description_en || '' %>" maxlength="200"></div>
+    <div class="field"><label><%= tt('Description (Bangla)', 'বিবরণ (বাংলা)') %></label><input name="description_bn" value="<%= coupon.description_bn || '' %>" maxlength="200"></div>
+  </div>
+  <label class="switch"><input type="checkbox" name="is_active" value="1" <%= coupon.is_active ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Active', 'সক্রিয়') %></span></label>
+  <div class="btn-row"><button class="btn btn-primary" type="submit"><%= tt('Save coupon', 'কুপন সংরক্ষণ করুন') %></button></div>
+</form>

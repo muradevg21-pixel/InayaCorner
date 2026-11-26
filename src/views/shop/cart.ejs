@@ -1,0 +1,82 @@
+<div class="container page-head">
+  <nav class="breadcrumbs"><a href="/"><%= tt('Home', 'হোম') %></a><span>/</span><span aria-current="page"><%= tt('Cart', 'কার্ট') %></span></nav>
+  <ol class="steps" aria-label="<%= tt('Checkout steps', 'চেকআউট ধাপ') %>">
+    <li class="active"><span><%= digits(1) %></span><%= tt('Cart', 'কার্ট') %></li>
+    <li><span><%= digits(2) %></span><%= tt('Checkout', 'চেকআউট') %></li>
+    <li><span><%= digits(3) %></span><%= tt('Done', 'সম্পন্ন') %></li>
+  </ol>
+</div>
+
+<div class="container">
+<% if (!cart.items.length) { %>
+  <div class="empty-state">
+    <img src="/img/empty-cart.svg" alt="" width="200" height="160">
+    <h1><%= tt('Your cart is empty', 'আপনার কার্ট খালি') %></h1>
+    <p><%= tt('Looks like you have not added anything yet. Let’s find something you’ll love!', 'এখনো কিছু যোগ করা হয়নি। চলুন পছন্দের কিছু খুঁজে নিই!') %></p>
+    <a class="btn btn-primary btn-lg" href="/shop"><%= tt('Start shopping', 'কেনাকাটা শুরু করুন') %></a>
+  </div>
+<% } else { %>
+  <h1 class="page-title"><%= tt('Shopping cart', 'শপিং কার্ট') %> <small class="muted">(<%= digits(cart.count) %>)</small></h1>
+  <% if (cart.hasIssues) { %><div class="alert alert-warning"><%- icon('alert') %> <span><%= tt('Some items changed (price, stock or availability). Please review them before checkout.', 'কিছু পণ্যের দাম, স্টক বা প্রাপ্যতা পরিবর্তিত হয়েছে। চেকআউটের আগে দেখে নিন।') %></span></div><% } %>
+  <div class="cart-layout">
+    <div class="cart-items">
+      <% cart.items.forEach(function (it) { %>
+      <div class="cart-item<%= it.available ? '' : ' is-unavailable' %>" data-cart-line>
+        <a href="<%= it.url || '/p/' + it.slug %>" class="cart-thumb"><img src="<%= it.image %>" alt="" width="96" height="96" loading="lazy"></a>
+        <div class="cart-info">
+          <a class="cart-name" href="<%= it.url || '/p/' + it.slug %>"><%= it.name %></a>
+          <% if (it.variantLabel) { %><span class="cart-variant"><%= it.variantLabel %></span><% } %>
+          <div class="cart-price"><strong><%= money(it.unitPrice) %></strong><% if (it.compare) { %> <del><%= money(it.compare) %></del><% } %></div>
+          <% if (it.issue === 'out_of_stock') { %><span class="tag-danger"><%= tt('Out of stock', 'স্টক শেষ') %></span><% } else if (it.issue === 'unavailable') { %><span class="tag-danger"><%= tt('No longer available', 'আর পাওয়া যাচ্ছে না') %></span><% } else if (it.issue === 'reduced') { %><span class="tag-warn"><%= tt(`Only ${it.stock} available`, `মাত্র ${digits(it.stock)}টি আছে`) %></span><% } %>
+        </div>
+        <div class="cart-controls">
+          <% if (it.available) { %>
+          <form action="/cart/update" method="post" class="qty qty-sm" data-cart-qty>
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="product_id" value="<%= it.productId %>">
+            <input type="hidden" name="variant_id" value="<%= it.variantId %>">
+            <button type="button" data-qty-dec aria-label="<%= tt('Decrease', 'কমান') %>"><%- icon('minus') %></button>
+            <input type="number" name="qty" value="<%= it.qty %>" min="1" max="<%= it.maxQty %>" aria-label="<%= tt('Quantity', 'পরিমাণ') %>">
+            <button type="button" data-qty-inc aria-label="<%= tt('Increase', 'বাড়ান') %>"><%- icon('plus') %></button>
+            <noscript><button type="submit" class="btn btn-sm btn-light"><%= tt('Update', 'আপডেট') %></button></noscript>
+          </form>
+          <% } %>
+          <strong class="cart-line-total" data-line-total><%= money(it.lineTotal) %></strong>
+          <form action="/cart/remove" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="hidden" name="product_id" value="<%= it.productId %>">
+            <input type="hidden" name="variant_id" value="<%= it.variantId %>">
+            <button type="submit" class="link-danger" aria-label="<%= tt('Remove', 'সরান') %>"><%- icon('trash', 'i-sm') %> <span class="hide-sm"><%= tt('Remove', 'সরান') %></span></button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+      <div class="cart-footer-actions">
+        <a href="/shop" class="btn btn-ghost"><%- icon('chevron-left', 'i-sm') %> <%= tt('Continue shopping', 'কেনাকাটা চালিয়ে যান') %></a>
+        <form action="/cart/clear" method="post" data-confirm="<%= tt('Remove all items from your cart?', 'কার্টের সব পণ্য সরিয়ে ফেলবেন?') %>">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button type="submit" class="btn btn-ghost"><%- icon('trash', 'i-sm') %> <%= tt('Clear cart', 'কার্ট খালি করুন') %></button>
+        </form>
+      </div>
+    </div>
+
+    <aside class="summary-card">
+      <h2><%= tt('Order summary', 'অর্ডার সারাংশ') %></h2>
+      <div class="summary-row"><span><%= tt('Subtotal', 'সাবটোটাল') %></span><strong data-cart-subtotal><%= money(cart.subtotal) %></strong></div>
+      <div class="summary-row muted"><span><%= tt('Delivery', 'ডেলিভারি চার্জ') %></span><span><%= tt('Calculated at checkout', 'চেকআউটে হিসাব হবে') %></span></div>
+      <% if (freeMin > 0) { const left = Math.max(0, freeMin - cart.subtotal); const pct = Math.min(100, Math.round(cart.subtotal / freeMin * 100)); %>
+      <div class="free-ship" data-free-ship data-min="<%= freeMin %>">
+        <div class="free-ship-bar"><span style="width: <%= pct %>%"></span></div>
+        <p><% if (left > 0) { %><%- icon('truck', 'i-sm') %> <%= tt(`Add ${money(left)} more for FREE delivery`, `ফ্রি ডেলিভারির জন্য আর ${money(left)} কেনাকাটা করুন`) %><% } else { %><%- icon('check-circle', 'i-sm') %> <%= tt('You get FREE delivery!', 'আপনি ফ্রি ডেলিভারি পাচ্ছেন!') %><% } %></p>
+      </div>
+      <% } %>
+      <a href="/checkout" class="btn btn-primary btn-lg btn-block<%= cart.subtotal > 0 ? '' : ' disabled' %>"><%= tt('Proceed to checkout', 'চেকআউটে যান') %> <%- icon('arrow-right', 'i-sm') %></a>
+      <p class="summary-note"><%- icon('lock', 'i-sm') %> <%= tt('Secure checkout · Cash on Delivery available', 'নিরাপদ চেকআউট · ক্যাশ অন ডেলিভারি সুবিধা') %></p>
+    </aside>
+  </div>
+<% } %>
+</div>
+
+<% if (suggestions && suggestions.length) { %>
+<%- include('partials/product-section', { items: suggestions, stitle: tt('Popular right now', 'এখন জনপ্রিয়'), sicon: 'flame', slayout: 'grid' }) %>
+<% } %>

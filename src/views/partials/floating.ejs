@@ -1,0 +1,17 @@
+<div class="floating-support" aria-label="<%= tt('Customer support', 'গ্রাহক সহায়তা') %>">
+  <a class="fab fab-messenger" href="<%= messengerLink %>" target="_blank" rel="noopener" aria-label="<%= tt('Chat on Messenger', 'মেসেঞ্জারে চ্যাট করুন') %>">
+    <%- icon('messenger') %><span class="fab-label"><%= tt('Messenger', 'মেসেঞ্জার') %></span>
+  </a>
+  <a class="fab fab-whatsapp" href="<%= h.waLink(s.whatsapp, tt('Hello InayaCorner! I need help with an order.', 'আসসালামু আলাইকুম InayaCorner! আমি একটি অর্ডার সম্পর্কে জানতে চাই।')) %>" target="_blank" rel="noopener" aria-label="<%= tt('Chat on WhatsApp', 'হোয়াটসঅ্যাপে চ্যাট করুন') %>">
+    <%- icon('whatsapp') %><span class="fab-label"><%= tt('WhatsApp us', 'হোয়াটসঅ্যাপ') %></span>
+  </a>
+  <button class="fab fab-top" type="button" data-back-to-top aria-label="<%= tt('Back to top', 'উপরে যান') %>" hidden><%- icon('arrow-up') %></button>
+</div>
+
+<nav class="bottom-nav" aria-label="<%= tt('Quick navigation', 'দ্রুত নেভিগেশন') %>">
+  <a href="/" class="<%= path === '/' ? 'active' : '' %>"><%- icon('home') %><span><%= tt('Home', 'হোম') %></span></a>
+  <button type="button" data-drawer-open><%- icon('grid') %><span><%= tt('Categories', 'ক্যাটাগরি') %></span></button>
+  <a href="/cart" class="<%= path === '/cart' ? 'active' : '' %>"><%- icon('bag') %><span><%= tt('Cart', 'কার্ট') %></span><i class="bn-badge" data-cart-count <%= cartCount ? '' : 'hidden' %>><%= digits(cartCount) %></i></a>
+  <a href="/account/wishlist" class="<%= path === '/account/wishlist' ? 'active' : '' %>"><%- icon('heart') %><span><%= tt('Wishlist', 'উইশলিস্ট') %></span></a>
+  <a href="<%= user ? (user.role === 'customer' ? '/account' : user.role === 'seller' ? '/seller' : '/admin') : '/login' %>" class="<%= path.startsWith('/account') && path !== '/account/wishlist' ? 'active' : '' %>"><%- icon('user') %><span><%= tt('Account', 'অ্যাকাউন্ট') %></span></a>
+</nav>

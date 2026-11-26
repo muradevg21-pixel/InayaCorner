@@ -1,0 +1,26 @@
+<div class="page-actions">
+  <p class="muted"><%= tt('Discount codes customers can apply at checkout.', 'চেকআউটে কাস্টমাররা যে ডিসকাউন্ট কোড ব্যবহার করতে পারেন।') %></p>
+  <a class="btn btn-primary" href="/admin/coupons/new"><%- icon('plus', 'i-sm') %> <%= tt('Create coupon', 'কুপন তৈরি করুন') %></a>
+</div>
+<div class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th><%= tt('Code', 'কোড') %></th><th><%= tt('Discount', 'ছাড়') %></th><th><%= tt('Min. order', 'ন্যূনতম অর্ডার') %></th><th><%= tt('Used', 'ব্যবহৃত') %></th><th><%= tt('Valid', 'মেয়াদ') %></th><th><%= tt('Status', 'স্ট্যাটাস') %></th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function (c) { const expired = c.ends_at && c.ends_at <= now; %>
+      <tr>
+        <td><strong class="mono"><%= c.code %></strong><% if (c.is_demo) { %> <span class="badge badge-warning badge-xs">DEMO</span><% } %><small class="muted d-block"><%= L(c, 'description') %></small></td>
+        <td><%= c.type === 'percent' ? digits(c.value) + '%' : money(c.value) %><%= c.max_discount ? ' (' + tt('max', 'সর্বোচ্চ') + ' ' + money(c.max_discount) + ')' : '' %></td>
+        <td><%= money(c.min_order) %></td>
+        <td><%= digits(c.used_count) %><%= c.usage_limit ? ' / ' + digits(c.usage_limit) : '' %></td>
+        <td class="small"><%= c.starts_at ? dateTime(c.starts_at) : tt('Now', 'এখন') %> → <%= c.ends_at ? dateTime(c.ends_at) : tt('No end', 'শেষ নেই') %></td>
+        <td><span class="badge <%= c.is_active && !expired ? 'badge-success' : 'badge-muted' %>"><%= expired ? tt('Expired', 'মেয়াদোত্তীর্ণ') : c.is_active ? tt('Active', 'সক্রিয়') : tt('Inactive', 'নিষ্ক্রিয়') %></span></td>
+        <td class="actions">
+          <a class="btn btn-xs btn-light" href="/admin/coupons/<%= c.id %>/edit"><%- icon('edit', 'i-xs') %></a>
+          <form method="post" action="/admin/coupons/<%= c.id %>/delete" data-confirm="<%= tt('Delete this coupon?', 'কুপনটি মুছে ফেলবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%- icon('trash', 'i-xs') %></button></form>
+        </td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="7" class="muted"><%= tt('No coupons yet.', 'এখনো কোনো কুপন নেই।') %></td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>

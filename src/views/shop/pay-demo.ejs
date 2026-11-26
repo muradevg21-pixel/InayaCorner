@@ -1,0 +1,18 @@
+<div class="container narrow">
+  <div class="card demo-pay">
+    <div class="demo-banner"><%- icon('alert') %> <strong><%= tt('TEST MODE — this is a payment simulator. No real money will be charged.', 'টেস্ট মোড — এটি একটি পেমেন্ট সিমুলেটর। কোনো আসল টাকা কাটা হবে না।') %></strong></div>
+    <h1 class="page-title"><%= tt('Simulated', 'সিমুলেটেড') %> <%= payMethodLabel(payment.method) %> <%= tt('payment', 'পেমেন্ট') %></h1>
+    <p class="muted"><%= tt('Real bKash, Nagad, Rocket and card payments are enabled automatically once the store owner adds live merchant credentials on the server.', 'স্টোরের মালিক সার্ভারে আসল মার্চেন্ট ক্রেডেনশিয়াল যোগ করলেই বিকাশ, নগদ, রকেট ও কার্ড পেমেন্ট স্বয়ংক্রিয়ভাবে চালু হবে।') %></p>
+    <dl class="kv">
+      <dt><%= tt('Order', 'অর্ডার') %></dt><dd class="mono"><%= order.order_number %></dd>
+      <dt><%= tt('Amount', 'পরিমাণ') %></dt><dd><strong><%= money(payment.amount) %></strong></dd>
+      <dt><%= tt('Test transaction', 'টেস্ট ট্রানজেকশন') %></dt><dd class="mono"><%= payment.tran_id %></dd>
+    </dl>
+    <form method="post" class="demo-actions">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-primary" name="action" value="success"><%- icon('check', 'i-sm') %> <%= tt('Simulate successful payment', 'সফল পেমেন্ট সিমুলেট করুন') %></button>
+      <button class="btn btn-light" name="action" value="fail"><%= tt('Simulate failure', 'ব্যর্থ পেমেন্ট সিমুলেট করুন') %></button>
+      <button class="btn btn-ghost" name="action" value="cancel"><%= tt('Cancel', 'বাতিল') %></button>
+    </form>
+  </div>
+</div>

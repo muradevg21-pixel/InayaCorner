@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><pattern id="pt284" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#fbd8e6" opacity=".6"/></pattern></defs>
+      <rect width="800" height="800" fill="#fffafc"/><rect width="800" height="800" fill="url(#pt284)"/>
+      <rect x="40" y="40" width="720" height="720" rx="36" fill="none" stroke="#fcdce9" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(400 430) scale(1.22) translate(-400 -420)"><defs><linearGradient id="g285" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9c2d9"/><stop offset="1" stop-color="#F7A8C8"/></linearGradient></defs>
+    <ellipse cx="400" cy="652" rx="170" ry="14" fill="#000" opacity=".08"/>
+    <path d="M300 340 L500 340 Q536 340 536 376 L536 604 Q536 640 500 640 L300 640 Q264 640 264 604 L264 376 Q264 340 300 340 Z" fill="url(#g285)" opacity=".95"/>
+    <path d="M286 380 L514 380 L514 600 Q514 618 496 618 L304 618 Q286 618 286 600 Z" fill="#e89ebc" opacity=".35"/>
+    <rect x="370" y="300" width="60" height="44" rx="6" fill="#D4A437"/>
+    <path d="M336 300 L464 300 L490 238 L400 196 L310 238 Z" fill="#E07AA5"/>
+    <path d="M336 300 L400 240 L464 300 M310 238 L400 240 L490 238" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/>
+    <rect x="322" y="456" width="156" height="96" rx="12" fill="#fff" opacity=".9"/>
+    <path d="M350 490 L450 490" stroke="#D4A437" stroke-width="7" stroke-linecap="round"/><path d="M366 516 L434 516" stroke="#E07AA5" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M400 542.3 C388.8 535.3 393.7 527.25 400 532.85 C406.3 527.25 411.2 535.3 400 542.3Z" fill="#D4A437"/>
+    <rect x="282" y="370" width="18" height="230" rx="9" fill="#fff" opacity=".32"/></g><g transform="translate(560 690)"><rect width="200" height="56" rx="28" fill="#16131a"/><path d="M36 36.8 C16.799999999999997 24.8 25.2 11 36 20.6 C46.8 11 55.2 24.8 36 36.8Z" fill="#ec4c8e"/><text x="58" y="36" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#ffffff">InayaCorner</text></g></svg>

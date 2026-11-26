@@ -1,0 +1,87 @@
+<%
+  const ok = function (v) { return v ? '<span class="badge badge-success">' + h.escapeHtml(tt('Connected', 'সংযুক্ত')) + '</span>' : '<span class="badge badge-muted">' + h.escapeHtml(tt('Not configured', 'কনফিগার করা হয়নি')) + '</span>'; };
+%>
+<form method="post" action="/admin/settings" enctype="multipart/form-data" class="stack-lg">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="card">
+    <h2 class="card-title"><%= tt('Store identity', 'স্টোর পরিচিতি') %></h2>
+    <div class="form-grid">
+      <div class="field"><label><%= tt('Store name', 'স্টোরের নাম') %></label><input name="site_name" value="<%= values.site_name %>" maxlength="60"></div>
+      <div class="field"><label><%= tt('Default language for new visitors', 'নতুন ভিজিটরদের ডিফল্ট ভাষা') %></label>
+        <select name="default_lang"><option value="bn" <%= values.default_lang === 'bn' ? 'selected' : '' %>>বাংলা</option><option value="en" <%= values.default_lang === 'en' ? 'selected' : '' %>>English</option></select>
+      </div>
+      <div class="field"><label><%= tt('Logo (for light backgrounds)', 'লোগো (হালকা ব্যাকগ্রাউন্ডের জন্য)') %></label><div class="logo-preview"><img src="<%= values.logo %>" alt="" height="44"></div><input type="file" name="logo_file" accept="image/png,image/webp,image/jpeg"></div>
+      <div class="field"><label><%= tt('Logo (for dark backgrounds)', 'লোগো (গাঢ় ব্যাকগ্রাউন্ডের জন্য)') %></label><div class="logo-preview dark"><img src="<%= values.logo_light %>" alt="" height="44"></div><input type="file" name="logo_light_file" accept="image/png,image/webp,image/jpeg"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="reset_logo" value="1"> <span><%= tt('Restore the original InayaCorner logo', 'মূল InayaCorner লোগো ফিরিয়ে আনুন') %></span></label>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><%= tt('Delivery charges', 'ডেলিভারি চার্জ') %></h2>
+    <div class="form-grid form-grid-4">
+      <div class="field"><label><%= tt('Inside Cumilla (৳)', 'কুমিল্লার ভেতরে (৳)') %></label><input type="number" name="shipping_local" value="<%= values.shipping_local %>" min="0"></div>
+      <div class="field"><label><%= tt('Dhaka (৳)', 'ঢাকা (৳)') %></label><input type="number" name="shipping_dhaka" value="<%= values.shipping_dhaka %>" min="0"></div>
+      <div class="field"><label><%= tt('Other districts (৳)', 'অন্যান্য জেলা (৳)') %></label><input type="number" name="shipping_outside" value="<%= values.shipping_outside %>" min="0"></div>
+      <div class="field"><label><%= tt('Free delivery from (৳, 0 = off)', 'ফ্রি ডেলিভারি (৳, ০ = বন্ধ)') %></label><input type="number" name="free_shipping_min" value="<%= values.free_shipping_min %>" min="0"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><%= tt('Checkout & marketplace rules', 'চেকআউট ও মার্কেটপ্লেস নিয়ম') %></h2>
+    <label class="switch"><input type="checkbox" name="cod_enabled" value="1" <%= values.cod_enabled === '1' ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Cash on Delivery enabled', 'ক্যাশ অন ডেলিভারি চালু') %></span></label>
+    <label class="switch"><input type="checkbox" name="allow_guest_checkout" value="1" <%= values.allow_guest_checkout === '1' ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Allow guest checkout (no account needed)', 'গেস্ট চেকআউট চালু (অ্যাকাউন্ট ছাড়া)') %></span></label>
+    <label class="switch"><input type="checkbox" name="seller_product_approval" value="1" <%= values.seller_product_approval === '1' ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Seller products need admin approval', 'সেলারের পণ্যে অ্যাডমিন অনুমোদন প্রয়োজন') %></span></label>
+    <label class="switch"><input type="checkbox" name="reviews_auto_approve" value="1" <%= values.reviews_auto_approve === '1' ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Publish customer reviews without moderation', 'যাচাই ছাড়াই কাস্টমার রিভিউ প্রকাশ করুন') %></span></label>
+    <div class="form-grid form-grid-4">
+      <div class="field"><label><%= tt('Low-stock alert at', 'কম স্টকের সতর্কতা') %></label><input type="number" name="low_stock_threshold" value="<%= values.low_stock_threshold %>" min="0"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></h2>
+    <div class="form-grid form-grid-4">
+      <div class="field"><label><%= tt('Points per ৳100 spent', 'প্রতি ৳১০০-তে পয়েন্ট') %></label><input type="number" name="points_per_100" value="<%= values.points_per_100 %>" min="0" step="0.5"></div>
+      <div class="field"><label><%= tt('Value of 1 point (৳)', '১ পয়েন্টের মূল্য (৳)') %></label><input type="number" name="point_value" value="<%= values.point_value %>" min="0" step="0.5"></div>
+      <div class="field"><label><%= tt('Max % of order payable', 'অর্ডারের সর্বোচ্চ %') %></label><input type="number" name="max_points_percent" value="<%= values.max_points_percent %>" min="0" max="100"></div>
+      <div class="field"><label><%= tt('Sign-up bonus points', 'সাইন-আপ বোনাস পয়েন্ট') %></label><input type="number" name="signup_bonus_points" value="<%= values.signup_bonus_points %>" min="0"></div>
+    </div>
+  </section>
+
+  <section class="card" id="payments">
+    <h2 class="card-title"><%= tt('Payments', 'পেমেন্ট') %></h2>
+    <div class="gateway-grid">
+      <div class="gateway"><strong>bKash Tokenized Checkout</strong><%- ok(payment.bkash) %><small class="muted"><%= payment.bkash ? (payment.bkashSandbox ? 'Sandbox' : 'Live') : 'BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD' %></small></div>
+      <div class="gateway"><strong>SSLCommerz (<%= tt('cards, Nagad, Rocket, net banking', 'কার্ড, নগদ, রকেট, নেট ব্যাংকিং') %>)</strong><%- ok(payment.sslcommerz) %><small class="muted"><%= payment.sslcommerz ? (payment.sslSandbox ? 'Sandbox' : 'Live') : 'SSLCZ_STORE_ID, SSLCZ_STORE_PASSWORD' %></small></div>
+      <div class="gateway"><strong><%= tt('Demo / test mode', 'ডেমো / টেস্ট মোড') %></strong><span class="badge <%= payment.demoMode ? 'badge-warning' : 'badge-muted' %>"><%= payment.demoMode ? tt('ON — test payments only', 'চালু — শুধু টেস্ট পেমেন্ট') : tt('Off', 'বন্ধ') %></span><small class="muted">PAYMENT_DEMO_MODE</small></div>
+      <div class="gateway"><strong><%= tt('Order emails (SMTP)', 'অর্ডার ইমেইল (SMTP)') %></strong><%- ok(smtp) %><small class="muted">SMTP_HOST, SMTP_USER, SMTP_PASS</small></div>
+    </div>
+    <p class="hint"><%- icon('lock', 'i-xs') %> <%= tt('For security, payment API keys are never stored in the database or shown in the browser. Your developer/host sets them as server environment variables (see README) — real payments switch on automatically.', 'নিরাপত্তার জন্য পেমেন্ট API কী কখনো ডেটাবেসে রাখা বা ব্রাউজারে দেখানো হয় না। ডেভেলপার/হোস্ট সার্ভারের এনভায়রনমেন্ট ভেরিয়েবলে সেট করবেন (README দেখুন) — তাহলেই আসল পেমেন্ট স্বয়ংক্রিয়ভাবে চালু হবে।') %></p>
+    <h3 class="sub-title"><%= tt('Manual mobile-wallet payments (optional)', 'ম্যানুয়াল মোবাইল ওয়ালেট পেমেন্ট (ঐচ্ছিক)') %></h3>
+    <p class="hint"><%= tt('If you do not have a merchant API yet, customers can “Send Money” to these numbers and submit the TrxID. Orders stay “awaiting verification” until an admin confirms the payment. Leave empty to disable.', 'মার্চেন্ট API না থাকলে কাস্টমাররা এই নম্বরে “সেন্ড মানি” করে TrxID জমা দিতে পারবেন। অ্যাডমিন পেমেন্ট নিশ্চিত না করা পর্যন্ত অর্ডারটি “যাচাই চলছে” অবস্থায় থাকবে। বন্ধ রাখতে ফাঁকা রাখুন।') %></p>
+    <div class="form-grid form-grid-3">
+      <div class="field"><label><%= tt('bKash number', 'বিকাশ নম্বর') %></label><input name="manual_bkash_number" value="<%= values.manual_bkash_number %>" inputmode="tel" maxlength="20"></div>
+      <div class="field"><label><%= tt('Nagad number', 'নগদ নম্বর') %></label><input name="manual_nagad_number" value="<%= values.manual_nagad_number %>" inputmode="tel" maxlength="20"></div>
+      <div class="field"><label><%= tt('Rocket number', 'রকেট নম্বর') %></label><input name="manual_rocket_number" value="<%= values.manual_rocket_number %>" inputmode="tel" maxlength="20"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><%= tt('Marketing & analytics', 'মার্কেটিং ও অ্যানালিটিক্স') %></h2>
+    <div class="form-grid">
+      <div class="field"><label>Facebook Pixel ID</label><input name="facebook_pixel_id" value="<%= values.facebook_pixel_id %>" maxlength="30" placeholder="123456789012345"></div>
+      <div class="field"><label>Google Analytics (GA4) Measurement ID</label><input name="ga_measurement_id" value="<%= values.ga_measurement_id %>" maxlength="30" placeholder="G-XXXXXXXXXX"></div>
+    </div>
+  </section>
+  <div class="sticky-save"><button class="btn btn-primary btn-lg" type="submit"><%- icon('check', 'i-sm') %> <%= tt('Save settings', 'সেটিংস সংরক্ষণ করুন') %></button></div>
+</form>
+
+<% if (hasDemo) { %>
+<section class="card danger-zone" id="demo">
+  <h2 class="card-title"><%- icon('alert', 'i-sm') %> <%= tt('Remove demo data', 'ডেমো ডেটা মুছুন') %></h2>
+  <p><%= tt('Deletes the sample sellers, demo admin, demo customers with their orders and reviews, demo products, demo coupons and the demo flash sale. Your Owner account, categories, banners, pages and anything you created yourself are kept.', 'নমুনা সেলার, ডেমো অ্যাডমিন, ডেমো কাস্টমার ও তাদের অর্ডার-রিভিউ, ডেমো পণ্য, ডেমো কুপন ও ডেমো ফ্ল্যাশ সেল মুছে যাবে। আপনার মালিক অ্যাকাউন্ট, ক্যাটাগরি, ব্যানার, পেজ এবং আপনার নিজের তৈরি সবকিছু থাকবে।') %></p>
+  <form method="post" action="/admin/settings/remove-demo" data-confirm="<%= tt('Permanently remove all demo data?', 'সব ডেমো ডেটা স্থায়ীভাবে মুছে ফেলবেন?') %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-danger" type="submit"><%- icon('trash', 'i-sm') %> <%= tt('Remove all demo data', 'সব ডেমো ডেটা মুছুন') %></button>
+  </form>
+</section>
+<% } %>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs><radialGradient id="cg363" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f6cfdf"/></radialGradient></defs>
+  <rect width="240" height="240" fill="url(#cg363)"/>
+  <g transform="translate(120 128) scale(.27) translate(-400 -420)"><ellipse cx="410" cy="648" rx="190" ry="14" fill="#000" opacity=".08"/>
+    <g transform="rotate(20 520 552)"><rect x="474" y="452" width="94" height="196" rx="14" fill="#1e1b22"/><rect x="474" y="452" width="94" height="22" fill="#D4A437"/></g>
+    <rect x="318" y="438" width="116" height="206" rx="14" fill="#1e1b22"/>
+    <rect x="318" y="426" width="116" height="24" rx="6" fill="#D4A437"/>
+    <rect x="334" y="328" width="84" height="104" rx="6" fill="#D4A437"/>
+    <rect x="334" y="328" width="84" height="104" rx="6" fill="#fff" opacity=".14"/>
+    <path d="M342 332 L342 232 Q342 212 362 202 L410 176 Q418 172 418 182 L418 332 Z" fill="#D6246E"/>
+    <path d="M356 318 L356 238" stroke="#fff" stroke-width="8" opacity=".3" stroke-linecap="round"/>
+    <path d="M330 470 L330 620" stroke="#fff" stroke-width="7" opacity=".14" stroke-linecap="round"/></g></svg>

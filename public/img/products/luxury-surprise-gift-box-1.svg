@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><linearGradient id="bg334" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fce9f2"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <rect width="800" height="800" fill="url(#bg334)"/>
+      <circle cx="400" cy="420" r="300" fill="#f9d8e7"/>
+      <circle cx="400" cy="420" r="300" fill="none" stroke="#fff" stroke-width="10" opacity=".6"/>
+      <path d="M140 132 Q143.24 146.76 158 150 Q143.24 153.24 140 168 Q136.76 153.24 122 150 Q136.76 146.76 140 132Z" fill="#fff" opacity="0.9"/><path d="M670 198 Q672.16 207.84 682 210 Q672.16 212.16 670 222 Q667.84 212.16 658 210 Q667.84 207.84 670 198Z" fill="#f093bd" opacity="0.9"/><path d="M660 644 Q662.88 657.12 676 660 Q662.88 662.88 660 676 Q657.12 662.88 644 660 Q657.12 657.12 660 644Z" fill="#fff" opacity="0.8"/><g transform=""><ellipse cx="400" cy="646" rx="200" ry="14" fill="#000" opacity=".08"/>
+    <rect x="240" y="388" width="320" height="248" rx="12" fill="#E0267A"/>
+    <rect x="220" y="338" width="360" height="72" rx="12" fill="#B81B61"/>
+    <rect x="380" y="338" width="40" height="298" fill="#FFD86B"/>
+    <rect x="240" y="490" width="320" height="34" fill="#FFD86B" opacity=".85"/>
+    <ellipse cx="346" cy="306" rx="60" ry="34" fill="#FFD86B" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="60" ry="34" fill="#FFD86B" transform="rotate(24 454 306)"/>
+    <ellipse cx="346" cy="306" rx="30" ry="14" fill="#ccad56" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="30" ry="14" fill="#ccad56" transform="rotate(24 454 306)"/>
+    <circle cx="400" cy="330" r="22" fill="#e0be5e"/>
+    <path d="M384 346 L350 400 M416 346 L450 400" stroke="#FFD86B" stroke-width="14" stroke-linecap="round"/>
+    <path d="M210 284 Q212.88 297.12 226 300 Q212.88 302.88 210 316 Q207.12 302.88 194 300 Q207.12 297.12 210 284Z" fill="#FFD86B" opacity="0.9"/><path d="M600 368 Q602.16 377.84 612 380 Q602.16 382.16 600 392 Q597.84 382.16 588 380 Q597.84 377.84 600 368Z" fill="#FFD86B" opacity="0.9"/><path d="M580 251 Q581.62 258.38 589 260 Q581.62 261.62 580 269 Q578.38 261.62 571 260 Q578.38 258.38 580 251Z" fill="#fff" opacity="0.9"/>
+    <circle cx="250" cy="250" r="6" fill="#E0267A"/><circle cx="560" cy="300" r="5" fill="#B81B61"/><circle cx="620" cy="460" r="6" fill="#FFD86B"/></g></svg>

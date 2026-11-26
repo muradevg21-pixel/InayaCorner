@@ -1,0 +1,151 @@
+<%
+  const p = product;
+  const variants = (p.variants || []).filter(function (v) { return v.is_active !== 0; });
+  const rows = variants.length ? variants : [{ id: 0, size: '', color: '', color_hex: '', price: '', stock: 0 }];
+%>
+<div class="page-actions">
+  <a class="btn btn-ghost btn-sm" href="<%= base %>"><%- icon('chevron-left', 'i-sm') %> <%= tt('Back to products', 'পণ্যের তালিকায় ফিরুন') %></a>
+  <% if (p.id && p.slug) { %><a class="btn btn-light btn-sm" href="/p/<%= p.slug %>" target="_blank" rel="noopener"><%- icon('eye', 'i-sm') %> <%= tt('Preview', 'প্রিভিউ') %></a><% } %>
+</div>
+
+<% if (errors.length) { %><div class="alert alert-error"><%- icon('alert') %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+<% if (p.id && p.status === 'rejected' && p.review_note) { %><div class="alert alert-error"><%- icon('alert') %> <span><strong><%= tt('Rejected by admin:', 'অ্যাডমিন বাতিল করেছেন:') %></strong> <%= p.review_note %></span></div><% } %>
+<% if (p.id && p.status === 'pending') { %><div class="alert alert-info"><%- icon('clock') %> <span><%= tt('This product is waiting for admin approval.', 'এই পণ্যটি অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।') %></span></div><% } %>
+
+<form method="post" action="<%= action %>" enctype="multipart/form-data" class="product-form" id="product-form" data-product-editor>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-columns">
+    <div class="form-main">
+      <section class="card">
+        <h2 class="card-title"><%= tt('Basic information', 'মৌলিক তথ্য') %></h2>
+        <div class="form-grid">
+          <div class="field"><label for="name_en"><%= tt('Product name (English)', 'পণ্যের নাম (ইংরেজি)') %> *</label><input id="name_en" name="name_en" value="<%= p.name_en %>" required maxlength="200"></div>
+          <div class="field"><label for="name_bn"><%= tt('Product name (Bangla)', 'পণ্যের নাম (বাংলা)') %> *</label><input id="name_bn" name="name_bn" value="<%= p.name_bn %>" required maxlength="200" lang="bn"></div>
+          <div class="field"><label for="category_id"><%= tt('Category', 'ক্যাটাগরি') %> *</label>
+            <select id="category_id" name="category_id" required>
+              <option value=""><%= tt('Choose…', 'নির্বাচন করুন…') %></option>
+              <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= String(p.category_id) === String(c.id) ? 'selected' : '' %>><%= '— '.repeat(c.depth) %><%= L(c, 'name') %><%= c.is_active ? '' : ' (' + tt('hidden', 'লুকানো') + ')' %></option><% }) %>
+            </select>
+          </div>
+          <div class="field"><label for="brand"><%= tt('Brand', 'ব্র্যান্ড') %></label><input id="brand" name="brand" value="<%= p.brand || '' %>" maxlength="80"></div>
+          <div class="field"><label for="sku">SKU</label><input id="sku" name="sku" value="<%= p.sku || '' %>" maxlength="60"></div>
+          <div class="field"><label for="tags"><%= tt('Search tags (comma separated)', 'সার্চ ট্যাগ (কমা দিয়ে)') %></label><input id="tags" name="tags" value="<%= p.tags || '' %>" maxlength="300"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><%= tt('Descriptions', 'বিবরণ') %></h2>
+        <div class="form-grid">
+          <div class="field"><label for="sd_en"><%= tt('Short description (English)', 'সংক্ষিপ্ত বিবরণ (ইংরেজি)') %></label><textarea id="sd_en" name="short_desc_en" rows="2" maxlength="400"><%= p.short_desc_en || '' %></textarea></div>
+          <div class="field"><label for="sd_bn"><%= tt('Short description (Bangla)', 'সংক্ষিপ্ত বিবরণ (বাংলা)') %></label><textarea id="sd_bn" name="short_desc_bn" rows="2" maxlength="400" lang="bn"><%= p.short_desc_bn || '' %></textarea></div>
+          <div class="field"><label for="d_en"><%= tt('Full description (English)', 'বিস্তারিত বিবরণ (ইংরেজি)') %></label><textarea id="d_en" name="description_en" rows="7" maxlength="8000"><%= p.description_en || '' %></textarea></div>
+          <div class="field"><label for="d_bn"><%= tt('Full description (Bangla)', 'বিস্তারিত বিবরণ (বাংলা)') %></label><textarea id="d_bn" name="description_bn" rows="7" maxlength="8000" lang="bn"><%= p.description_bn || '' %></textarea></div>
+        </div>
+        <p class="hint"><%- icon('info', 'i-xs') %> <%= tt('Formatting: start a line with "## " for a heading, "- " for a bullet, and wrap text in **double stars** for bold.', 'ফরম্যাটিং: শিরোনামের জন্য লাইনের শুরুতে "## ", বুলেটের জন্য "- " এবং বোল্ডের জন্য **দুই স্টার** ব্যবহার করুন।') %></p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><%= tt('Price & stock', 'দাম ও স্টক') %></h2>
+        <div class="form-grid form-grid-3">
+          <div class="field"><label for="price"><%= tt('Selling price (৳)', 'বিক্রয় মূল্য (৳)') %> *</label><input id="price" type="number" name="price" min="1" step="1" value="<%= p.price %>" required></div>
+          <div class="field"><label for="compare_price"><%= tt('Regular price / MRP (৳)', 'নিয়মিত মূল্য / এমআরপি (৳)') %></label><input id="compare_price" type="number" name="compare_price" min="0" step="1" value="<%= p.compare_price || '' %>"><small class="hint"><%= tt('Shown crossed out when higher than the selling price.', 'বিক্রয় মূল্যের চেয়ে বেশি হলে কেটে দেখানো হবে।') %></small></div>
+          <div class="field" data-simple-stock <%= p.has_variants ? 'hidden' : '' %>><label for="stock"><%= tt('Stock quantity', 'স্টকের পরিমাণ') %></label><input id="stock" type="number" name="stock" min="0" step="1" value="<%= p.stock || 0 %>"></div>
+        </div>
+        <label class="switch"><input type="checkbox" name="has_variants" value="1" <%= p.has_variants ? 'checked' : '' %> data-variants-toggle><span class="switch-ui"></span><span><%= tt('This product has sizes / colours (variations)', 'এই পণ্যের সাইজ / কালার (ভ্যারিয়েশন) আছে') %></span></label>
+
+        <div class="variants" data-variants <%= p.has_variants ? '' : 'hidden' %>>
+          <div class="table-wrap">
+            <table class="table table-compact variant-table">
+              <thead><tr><th><%= tt('Colour', 'কালার') %></th><th><%= tt('Swatch', 'রং') %></th><th><%= tt('Size', 'সাইজ') %></th><th><%= tt('Price (optional)', 'দাম (ঐচ্ছিক)') %></th><th><%= tt('Stock', 'স্টক') %></th><th></th></tr></thead>
+              <tbody data-variant-rows>
+                <% rows.forEach(function (v) { %>
+                <tr data-variant-row>
+                  <td><input type="hidden" name="v_id" value="<%= v.id || '' %>"><input name="v_color" value="<%= v.color || '' %>" placeholder="<%= tt('e.g. Black', 'যেমন: Black') %>" maxlength="40"></td>
+                  <td><input type="color" name="v_hex" value="<%= v.color_hex || '#d6246e' %>" aria-label="<%= tt('Swatch colour', 'রং') %>"></td>
+                  <td><input name="v_size" value="<%= v.size || '' %>" placeholder="M / 40 / 2-3Y" maxlength="30"></td>
+                  <td><input type="number" name="v_price" value="<%= v.price || '' %>" min="0" step="1" placeholder="<%= tt('Same as base', 'মূল দামের মতো') %>"></td>
+                  <td><input type="number" name="v_stock" value="<%= v.stock || 0 %>" min="0" step="1"></td>
+                  <td><button type="button" class="icon-btn text-danger" data-variant-remove aria-label="<%= tt('Remove', 'সরান') %>"><%- icon('trash', 'i-sm') %></button></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-light btn-sm" data-variant-add><%- icon('plus', 'i-sm') %> <%= tt('Add option', 'অপশন যোগ করুন') %></button>
+          <p class="hint"><%= tt('Add one row per colour/size combination. Leave colour or size empty if not needed. Colour names in English (Black, Pink, Red…) are translated to Bangla automatically.', 'প্রতিটি কালার/সাইজ কম্বিনেশনের জন্য একটি সারি দিন। প্রয়োজন না হলে কালার বা সাইজ ফাঁকা রাখুন। ইংরেজিতে কালারের নাম (Black, Pink, Red…) দিলে বাংলায় স্বয়ংক্রিয়ভাবে অনুবাদ হবে।') %></p>
+        </div>
+      </section>
+
+      <section class="card" id="images">
+        <h2 class="card-title"><%= tt('Product images', 'পণ্যের ছবি') %></h2>
+        <% if (p.images && p.images.length) { %>
+        <div class="image-grid">
+          <% p.images.forEach(function (img, i) { %>
+          <figure class="image-tile<%= i === 0 ? ' is-primary' : '' %>">
+            <img src="<%= img.path %>" alt="" width="140" height="140">
+            <% if (i === 0) { %><span class="badge badge-pink badge-xs"><%= tt('Main', 'প্রধান') %></span><% } %>
+            <figcaption>
+              <% if (i !== 0) { %><button type="submit" form="img-primary-<%= img.id %>" class="btn btn-xs btn-light"><%= tt('Make main', 'প্রধান করুন') %></button><% } %>
+              <button type="submit" form="img-del-<%= img.id %>" class="btn btn-xs btn-ghost text-danger" aria-label="<%= tt('Delete image', 'ছবি মুছুন') %>"><%- icon('trash', 'i-xs') %></button>
+            </figcaption>
+          </figure>
+          <% }) %>
+        </div>
+        <% } %>
+        <label class="upload-box">
+          <%- icon('upload') %>
+          <span><strong><%= tt('Upload images', 'ছবি আপলোড করুন') %></strong><small><%= tt('JPG, PNG or WEBP · up to 8 files · max 5 MB each · square images look best', 'JPG, PNG বা WEBP · সর্বোচ্চ ৮টি ফাইল · প্রতিটি সর্বোচ্চ ৫ MB · স্কয়ার ছবি সবচেয়ে ভালো দেখায়') %></small></span>
+          <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-image-input>
+        </label>
+        <div class="image-preview" data-image-preview></div>
+      </section>
+    </div>
+
+    <aside class="form-side">
+      <section class="card">
+        <h2 class="card-title"><%= tt('Publishing', 'প্রকাশ') %></h2>
+        <% if (isAdmin) { %>
+          <div class="field"><label for="seller_id"><%= tt('Shop / seller', 'শপ / সেলার') %></label>
+            <select id="seller_id" name="seller_id">
+              <% shops.forEach(function (sh) { %><option value="<%= sh.id %>" <%= String(p.seller_id) === String(sh.id) ? 'selected' : '' %>><%= sh.shop_name %><%= sh.is_official ? ' ★' : '' %></option><% }) %>
+            </select>
+          </div>
+          <div class="field"><label for="status"><%= tt('Status', 'স্ট্যাটাস') %></label>
+            <select id="status" name="status">
+              <% ['active', 'pending', 'inactive', 'draft', 'rejected'].forEach(function (st) { %><option value="<%= st %>" <%= p.status === st ? 'selected' : '' %>><%= productStatusLabel(st) %></option><% }) %>
+            </select>
+          </div>
+          <div class="field"><label for="review_note"><%= tt('Note to seller (e.g. reason for rejection)', 'সেলারের জন্য নোট (যেমন: বাতিলের কারণ)') %></label><input id="review_note" name="review_note" value="<%= p.review_note || '' %>" maxlength="300"></div>
+          <label class="switch"><input type="checkbox" name="is_featured" value="1" <%= p.is_featured ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Featured (recommended)', 'ফিচার্ড (রিকমেন্ডেড)') %></span></label>
+          <label class="switch"><input type="checkbox" name="is_trending" value="1" <%= p.is_trending ? 'checked' : '' %>><span class="switch-ui"></span><span><%= tt('Show in “Trending now”', '“এখন ট্রেন্ডিং”-এ দেখান') %></span></label>
+        <% } else { %>
+          <p class="muted"><%= tt('Current status', 'বর্তমান স্ট্যাটাস') %>: <strong><%= p.id ? productStatusLabel(p.status) : tt('New', 'নতুন') %></strong></p>
+          <div class="field"><label for="publish"><%= tt('On save', 'সংরক্ষণের সময়') %></label>
+            <select id="publish" name="publish">
+              <option value="publish"><%= p.status === 'active' ? tt('Keep published', 'প্রকাশিত রাখুন') : (needsApproval ? tt('Submit for approval', 'অনুমোদনের জন্য জমা দিন') : tt('Publish', 'প্রকাশ করুন')) %></option>
+              <option value="draft" <%= p.status === 'draft' ? 'selected' : '' %>><%= tt('Save as draft', 'খসড়া হিসেবে রাখুন') %></option>
+              <% if (p.id && (p.status === 'active' || p.status === 'inactive')) { %><option value="hide" <%= p.status === 'inactive' ? 'selected' : '' %>><%= tt('Hide from store', 'স্টোর থেকে লুকান') %></option><% } %>
+            </select>
+          </div>
+          <% if (needsApproval) { %><p class="hint"><%- icon('info', 'i-xs') %> <%= tt('New products are reviewed by the InayaCorner team before they appear in the store.', 'নতুন পণ্য স্টোরে প্রকাশের আগে InayaCorner টিম যাচাই করে।') %></p><% } %>
+        <% } %>
+        <button type="submit" class="btn btn-primary btn-block btn-lg"><%- icon('check', 'i-sm') %> <%= p.id ? tt('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : tt('Create product', 'পণ্য তৈরি করুন') %></button>
+      </section>
+      <% if (p.id) { %>
+      <section class="card card-soft">
+        <p class="small muted"><%= tt('Sold', 'বিক্রি') %>: <strong><%= digits(p.sold_count || 0) %></strong> · <%= tt('Views', 'ভিউ') %>: <strong><%= digits(p.view_count || 0) %></strong></p>
+        <p class="small muted"><%= tt('Rating', 'রেটিং') %>: <strong><%= digits(Number(p.rating_avg || 0).toFixed(1)) %></strong> (<%= digits(p.rating_count || 0) %>)</p>
+        <button type="submit" form="product-delete" class="btn btn-ghost btn-sm text-danger"><%- icon('trash', 'i-sm') %> <%= tt('Delete product', 'পণ্য মুছুন') %></button>
+      </section>
+      <% } %>
+    </aside>
+  </div>
+</form>
+
+<% if (p.id) { %>
+  <% (p.images || []).forEach(function (img) { %>
+    <form id="img-del-<%= img.id %>" method="post" action="<%= base %>/<%= p.id %>/images/<%= img.id %>/delete" data-confirm="<%= tt('Delete this image?', 'ছবিটি মুছে ফেলবেন?') %>" hidden><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+    <form id="img-primary-<%= img.id %>" method="post" action="<%= base %>/<%= p.id %>/images/<%= img.id %>/primary" hidden><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+  <% }) %>
+  <form id="product-delete" method="post" action="<%= base %>/<%= p.id %>/delete" data-confirm="<%= tt('Delete this product? Products with orders will be hidden instead.', 'পণ্যটি মুছে ফেলবেন? অর্ডার থাকলে এটি লুকানো হবে।') %>" hidden><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<% } %>

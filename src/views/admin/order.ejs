@@ -1,0 +1,122 @@
+<div class="page-actions">
+  <a class="btn btn-ghost btn-sm" href="/admin/orders"><%- icon('chevron-left', 'i-sm') %> <%= tt('All orders', 'সব অর্ডার') %></a>
+  <div class="btn-row">
+    <a class="btn btn-light btn-sm" href="/admin/orders/<%= order.id %>/invoice" target="_blank" rel="noopener"><%- icon('printer', 'i-sm') %> <%= tt('Print invoice', 'ইনভয়েস প্রিন্ট') %></a>
+    <a class="btn btn-whatsapp btn-sm" href="<%= h.waLink(order.customer_phone, tt(`Hello ${order.customer_name}, this is InayaCorner about your order ${order.order_number}.`, `আসসালামু আলাইকুম ${order.customer_name}, InayaCorner থেকে আপনার ${order.order_number} নম্বর অর্ডারের বিষয়ে বলছি।`)) %>" target="_blank" rel="noopener"><%- icon('whatsapp', 'i-sm') %> <%= tt('WhatsApp customer', 'কাস্টমারকে হোয়াটসঅ্যাপ') %></a>
+  </div>
+</div>
+
+<div class="order-admin-head card">
+  <div>
+    <h2 class="mono"><%= order.order_number %></h2>
+    <p class="muted"><%= dateTime(order.created_at) %> · <%= order.lang === 'bn' ? 'বাংলা' : 'English' %> · <%= order.user_id ? tt('Registered customer', 'নিবন্ধিত কাস্টমার') : tt('Guest checkout', 'গেস্ট চেকআউট') %></p>
+  </div>
+  <div class="btn-row">
+    <span class="status-pill status-<%= order.status %>"><%= statusLabel(order.status) %></span>
+    <span class="paystatus paystatus-<%= order.payment_status %>"><%= payStatusLabel(order.payment_status) %></span>
+    <% if (order.payment_mode === 'demo') { %><span class="badge badge-warning"><%= tt('TEST payment', 'টেস্ট পেমেন্ট') %></span><% } %>
+  </div>
+</div>
+
+<div class="dash-grid dash-grid-wide">
+  <div class="stack-lg">
+    <section class="card">
+      <h2 class="card-title"><%= tt('Items', 'পণ্যসমূহ') %></h2>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th></th><th><%= tt('Product', 'পণ্য') %></th><th><%= tt('Shop', 'শপ') %></th><th class="num"><%= tt('Price', 'দাম') %></th><th class="num"><%= tt('Qty', 'পরিমাণ') %></th><th class="num"><%= tt('Total', 'মোট') %></th></tr></thead>
+        <tbody>
+          <% order.items.forEach(function (it) { %>
+          <tr>
+            <td class="thumb-cell"><img src="<%= it.image || '/img/placeholder.svg' %>" alt="" width="44" height="44"></td>
+            <td><% if (it.slug) { %><a href="/p/<%= it.slug %>" target="_blank" rel="noopener"><%= L(it, 'name') %></a><% } else { %><%= L(it, 'name') %><% } %><% if (it.variant_label) { %><small class="muted d-block"><%= it.variant_label %></small><% } %></td>
+            <td><%= order.shops[it.seller_id] || '—' %><small class="muted d-block"><%= tt('Commission', 'কমিশন') %> <%= digits(it.commission_rate) %>%</small></td>
+            <td class="num"><%= money(it.unit_price) %></td>
+            <td class="num"><%= digits(it.quantity) %></td>
+            <td class="num"><strong><%= money(it.line_total) %></strong></td>
+          </tr>
+          <% }) %>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="5" class="num"><%= tt('Subtotal', 'সাবটোটাল') %></td><td class="num"><%= money(order.subtotal) %></td></tr>
+          <tr><td colspan="5" class="num"><%= tt('Delivery', 'ডেলিভারি') %> (<%= order.ship_zone %>)</td><td class="num"><%= money(order.shipping_fee) %></td></tr>
+          <% if (order.discount) { %><tr><td colspan="5" class="num"><%= tt('Coupon', 'কুপন') %> <%= order.coupon_code %></td><td class="num text-success">−<%= money(order.discount) %></td></tr><% } %>
+          <% if (order.points_discount) { %><tr><td colspan="5" class="num"><%= tt('Points', 'পয়েন্ট') %> (<%= digits(order.points_used) %>)</td><td class="num text-success">−<%= money(order.points_discount) %></td></tr><% } %>
+          <tr class="total-row"><td colspan="5" class="num"><%= tt('Total', 'সর্বমোট') %></td><td class="num"><strong><%= money(order.total) %></strong></td></tr>
+        </tfoot>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title"><%= tt('Payments', 'পেমেন্ট') %></h2>
+      <% if (!order.payments.length) { %><p class="muted"><%= tt('No payment records.', 'কোনো পেমেন্ট রেকর্ড নেই।') %></p><% } %>
+      <% order.payments.forEach(function (p) { %>
+      <div class="payment-row">
+        <div>
+          <strong><%= payMethodLabel(p.method) %></strong> · <span class="muted"><%= p.provider %> / <%= p.mode %></span>
+          <small class="d-block muted mono"><%= p.tran_id %><%= p.provider_trx ? ' · TrxID ' + p.provider_trx : '' %><%= p.payer_account ? ' · ' + tt('from', 'প্রেরক') + ' ' + p.payer_account : '' %></small>
+          <small class="d-block muted"><%= dateTime(p.updated_at) %></small>
+        </div>
+        <span class="paystatus paystatus-<%= p.status === 'paid' ? 'paid' : p.status === 'pending' ? 'pending' : p.status === 'failed' || p.status === 'cancelled' ? 'failed' : 'unpaid' %>"><%= p.status %><%= p.mode === 'demo' ? ' (TEST)' : '' %></span>
+        <div class="btn-row">
+          <% if (p.provider === 'manual' && p.status === 'pending') { %>
+            <form method="post" action="/admin/orders/<%= order.id %>/payments/<%= p.id %>" data-confirm="<%= tt('Have you checked this Transaction ID in your wallet statement?', 'আপনার ওয়ালেট স্টেটমেন্টে এই ট্রানজেকশন আইডি যাচাই করেছেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="verify"><button class="btn btn-xs btn-success" type="submit"><%- icon('check', 'i-xs') %> <%= tt('Verify', 'যাচাই সম্পন্ন') %></button></form>
+            <form method="post" action="/admin/orders/<%= order.id %>/payments/<%= p.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="reject"><button class="btn btn-xs btn-ghost text-danger" type="submit"><%= tt('Reject', 'প্রত্যাখ্যান') %></button></form>
+          <% } %>
+          <% if (p.provider === 'cod' && p.status !== 'paid' && order.status !== 'cancelled') { %>
+            <form method="post" action="/admin/orders/<%= order.id %>/payments/<%= p.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="collected"><button class="btn btn-xs btn-light" type="submit"><%= tt('Mark cash collected', 'ক্যাশ সংগ্রহ হয়েছে') %></button></form>
+          <% } %>
+          <% if (p.status === 'paid') { %>
+            <form method="post" action="/admin/orders/<%= order.id %>/payments/<%= p.id %>" data-confirm="<%= tt('Mark this payment as refunded?', 'এই পেমেন্ট ফেরত দেওয়া হয়েছে হিসেবে চিহ্নিত করবেন?') %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="refunded"><button class="btn btn-xs btn-ghost" type="submit"><%= tt('Mark refunded', 'ফেরত হিসেবে চিহ্নিত') %></button></form>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title"><%= tt('History', 'ইতিহাস') %></h2>
+      <ul class="history-list">
+        <% order.history.slice().reverse().forEach(function (hst) { %>
+          <li><span class="status-pill status-<%= hst.status %>"><%= statusLabel(hst.status) %></span><span><%= hst.note || '' %></span><small class="muted"><%= dateTime(hst.created_at) %><%= hst.by_name ? ' · ' + hst.by_name : '' %></small></li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="stack-lg">
+    <section class="card">
+      <h2 class="card-title"><%= tt('Update status', 'স্ট্যাটাস আপডেট') %></h2>
+      <% if (next.length) { %>
+      <div class="btn-row quick-status">
+        <% if (next.includes('confirmed')) { %><form method="post" action="/admin/orders/<%= order.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="confirmed"><button class="btn btn-success btn-sm" type="submit"><%- icon('check', 'i-sm') %> <%= tt('Confirm order', 'অর্ডার নিশ্চিত করুন') %></button></form><% } %>
+        <% if (next.includes('cancelled')) { %><form method="post" action="/admin/orders/<%= order.id %>/status" data-prompt="<%= tt('Reason for cancelling (optional):', 'বাতিলের কারণ (ঐচ্ছিক):') %>" data-prompt-field="note"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="cancelled"><input type="hidden" name="note" value=""><button class="btn btn-danger btn-sm" type="submit"><%- icon('x', 'i-sm') %> <%= tt('Cancel order', 'অর্ডার বাতিল করুন') %></button></form><% } %>
+      </div>
+      <% } %>
+      <form method="post" action="/admin/orders/<%= order.id %>/status" class="stack">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= tt('New status', 'নতুন স্ট্যাটাস') %></label>
+          <select name="status">
+            <option value=""><%= tt('— keep current —', '— বর্তমানটি রাখুন —') %></option>
+            <% next.forEach(function (st) { %><option value="<%= st %>"><%= statusLabel(st) %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label><%= tt('Note (optional)', 'নোট (ঐচ্ছিক)') %></label><input name="note" maxlength="300"></div>
+        <div class="form-grid">
+          <div class="field"><label><%= tt('Courier', 'কুরিয়ার') %></label><input name="courier" value="<%= order.courier || '' %>" placeholder="Steadfast / Pathao / RedX" maxlength="60"></div>
+          <div class="field"><label><%= tt('Tracking code', 'ট্র্যাকিং কোড') %></label><input name="tracking_code" value="<%= order.tracking_code || '' %>" maxlength="80"></div>
+        </div>
+        <button class="btn btn-primary" type="submit"><%= tt('Save', 'সংরক্ষণ') %></button>
+        <p class="hint"><%= tt('Cancelling restores stock, coupon usage and reward points automatically. Delivered COD orders are marked as paid and reward points are added.', 'বাতিল করলে স্টক, কুপন ও রিওয়ার্ড পয়েন্ট স্বয়ংক্রিয়ভাবে ফেরত যায়। ডেলিভারি সম্পন্ন হলে COD অর্ডার পরিশোধিত হিসেবে চিহ্নিত হয় এবং রিওয়ার্ড পয়েন্ট যোগ হয়।') %></p>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title"><%= tt('Customer & delivery', 'কাস্টমার ও ডেলিভারি') %></h2>
+      <p><strong><%= order.customer_name %></strong><br>
+        <a href="tel:<%= order.customer_phone %>"><%= order.customer_phone %></a><% if (order.customer_email) { %><br><a href="mailto:<%= order.customer_email %>"><%= order.customer_email %></a><% } %></p>
+      <p><%= order.ship_address %><br><%= order.ship_area %>, <%= districtLabel(order.ship_district) %></p>
+      <% if (order.note) { %><p class="note-box"><%- icon('message', 'i-sm') %> <%= order.note %></p><% } %>
+      <% if (order.customer && can('customers')) { %><a class="btn btn-light btn-sm" href="/admin/customers/<%= order.customer.id %>"><%= tt('Customer profile', 'কাস্টমার প্রোফাইল') %></a><% } %>
+      <% if (order.cancel_reason) { %><p class="text-danger small"><%= tt('Cancel reason', 'বাতিলের কারণ') %>: <%= order.cancel_reason %></p><% } %>
+    </section>
+  </div>
+</div>

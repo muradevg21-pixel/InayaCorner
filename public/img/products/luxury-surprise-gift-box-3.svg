@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs><pattern id="pt339" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3" fill="#f19dc3" opacity=".6"/></pattern></defs>
+      <rect width="800" height="800" fill="#fffafc"/><rect width="800" height="800" fill="url(#pt339)"/>
+      <rect x="40" y="40" width="720" height="720" rx="36" fill="none" stroke="#f3a8ca" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(400 430) scale(1.22) translate(-400 -420)"><ellipse cx="400" cy="646" rx="200" ry="14" fill="#000" opacity=".08"/>
+    <rect x="240" y="388" width="320" height="248" rx="12" fill="#E0267A"/>
+    <rect x="220" y="338" width="360" height="72" rx="12" fill="#B81B61"/>
+    <rect x="380" y="338" width="40" height="298" fill="#FFD86B"/>
+    <rect x="240" y="490" width="320" height="34" fill="#FFD86B" opacity=".85"/>
+    <ellipse cx="346" cy="306" rx="60" ry="34" fill="#FFD86B" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="60" ry="34" fill="#FFD86B" transform="rotate(24 454 306)"/>
+    <ellipse cx="346" cy="306" rx="30" ry="14" fill="#ccad56" transform="rotate(-24 346 306)"/>
+    <ellipse cx="454" cy="306" rx="30" ry="14" fill="#ccad56" transform="rotate(24 454 306)"/>
+    <circle cx="400" cy="330" r="22" fill="#e0be5e"/>
+    <path d="M384 346 L350 400 M416 346 L450 400" stroke="#FFD86B" stroke-width="14" stroke-linecap="round"/>
+    <path d="M210 284 Q212.88 297.12 226 300 Q212.88 302.88 210 316 Q207.12 302.88 194 300 Q207.12 297.12 210 284Z" fill="#FFD86B" opacity="0.9"/><path d="M600 368 Q602.16 377.84 612 380 Q602.16 382.16 600 392 Q597.84 382.16 588 380 Q597.84 377.84 600 368Z" fill="#FFD86B" opacity="0.9"/><path d="M580 251 Q581.62 258.38 589 260 Q581.62 261.62 580 269 Q578.38 261.62 571 260 Q578.38 258.38 580 251Z" fill="#fff" opacity="0.9"/>
+    <circle cx="250" cy="250" r="6" fill="#E0267A"/><circle cx="560" cy="300" r="5" fill="#B81B61"/><circle cx="620" cy="460" r="6" fill="#FFD86B"/></g><g transform="translate(560 690)"><rect width="200" height="56" rx="28" fill="#16131a"/><path d="M36 36.8 C16.799999999999997 24.8 25.2 11 36 20.6 C46.8 11 55.2 24.8 36 36.8Z" fill="#ec4c8e"/><text x="58" y="36" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#ffffff">InayaCorner</text></g></svg>

@@ -1,0 +1,56 @@
+<div class="page-actions"><a class="btn btn-ghost btn-sm" href="/admin/customers"><%- icon('chevron-left', 'i-sm') %> <%= tt('All customers', 'সব কাস্টমার') %></a></div>
+<div class="dash-grid dash-grid-wide">
+  <div class="stack-lg">
+    <section class="card">
+      <div class="profile-head">
+        <span class="avatar avatar-lg"><%= c.name.trim().charAt(0) %></span>
+        <div>
+          <h2><%= c.name %> <% if (c.is_demo) { %><span class="badge badge-warning badge-xs">DEMO</span><% } %></h2>
+          <p class="muted"><%= c.phone || '' %><%= c.email ? ' · ' + c.email : '' %> · <%= tt('Joined', 'যোগদান') %> <%= date(c.created_at) %><%= c.last_login_at ? ' · ' + tt('Last login', 'সর্বশেষ লগইন') + ' ' + dateTime(c.last_login_at) : '' %></p>
+        </div>
+        <span class="badge <%= c.status === 'active' ? 'badge-success' : 'badge-danger' %>"><%= c.status === 'active' ? tt('Active', 'সক্রিয়') : tt('Blocked', 'ব্লকড') %></span>
+      </div>
+    </section>
+    <section class="card">
+      <h2 class="card-title"><%= tt('Orders', 'অর্ডার') %> (<%= digits(orders.length) %>)</h2>
+      <div class="table-wrap"><table class="table table-compact">
+        <tbody>
+        <% orders.forEach(function (o) { %><tr><td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td><td><%= date(o.created_at) %></td><td class="num"><%= money(o.total) %></td><td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td></tr><% }) %>
+        <% if (!orders.length) { %><tr><td class="muted"><%= tt('No orders yet.', 'এখনো কোনো অর্ডার নেই।') %></td></tr><% } %>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2 class="card-title"><%= tt('Addresses', 'ঠিকানা') %></h2>
+      <% addresses.forEach(function (a) { %><p><strong><%= a.full_name %></strong> (<%= a.phone %>)<% if (a.is_default) { %> <span class="badge badge-pink badge-xs"><%= tt('Default', 'ডিফল্ট') %></span><% } %><br><%= a.address_line %>, <%= a.area %>, <%= districtLabel(a.district) %></p><% }) %>
+      <% if (!addresses.length) { %><p class="muted"><%= tt('No saved addresses.', 'কোনো সংরক্ষিত ঠিকানা নেই।') %></p><% } %>
+    </section>
+  </div>
+  <div class="stack-lg">
+    <section class="card">
+      <h2 class="card-title"><%= tt('Account access', 'অ্যাকাউন্ট অ্যাক্সেস') %></h2>
+      <form method="post" action="/admin/customers/<%= c.id %>/status" data-confirm="<%= tt('Are you sure?', 'আপনি কি নিশ্চিত?') %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="status" value="<%= c.status === 'active' ? 'blocked' : 'active' %>">
+        <button class="btn <%= c.status === 'active' ? 'btn-danger' : 'btn-success' %> btn-sm" type="submit"><%= c.status === 'active' ? tt('Block customer', 'কাস্টমার ব্লক করুন') : tt('Unblock customer', 'আনব্লক করুন') %></button>
+      </form>
+      <form method="post" action="/admin/customers/<%= c.id %>/password" class="stack mt">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label><%= tt('Set a new password', 'নতুন পাসওয়ার্ড সেট করুন') %></label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+        <button class="btn btn-light btn-sm" type="submit"><%= tt('Reset password', 'পাসওয়ার্ড রিসেট') %></button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title"><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %>: <%= digits(c.loyalty_points) %></h2>
+      <form method="post" action="/admin/customers/<%= c.id %>/points" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="number" name="points" placeholder="+50 / -20" required step="1">
+        <input name="note" placeholder="<%= tt('Reason', 'কারণ') %>" maxlength="200">
+        <button class="btn btn-light btn-sm" type="submit"><%= tt('Adjust', 'সমন্বয়') %></button>
+      </form>
+      <ul class="mini-list">
+        <% points.forEach(function (r) { %><li><span><%= reasons[r.reason] ? tt(reasons[r.reason][0], reasons[r.reason][1]) : r.reason %><%= r.order_number ? ' · ' + r.order_number : '' %></span><strong class="<%= r.points > 0 ? 'text-success' : 'text-danger' %>"><%= r.points > 0 ? '+' : '' %><%= digits(r.points) %></strong></li><% }) %>
+      </ul>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= title ? title + ' | ' + s.site_name : s.site_name + ' — ' + L(s, 'tagline') %></title>
+<meta name="description" content="<%= locals.metaDescription || L(s, 'meta_description') %>">
+<% if (locals.noIndex) { %><meta name="robots" content="noindex, nofollow"><% } %>
+<link rel="canonical" href="<%= baseUrl + path %>">
+<meta property="og:site_name" content="<%= s.site_name %>">
+<meta property="og:title" content="<%= title || s.site_name %>">
+<meta property="og:description" content="<%= locals.metaDescription || L(s, 'meta_description') %>">
+<meta property="og:image" content="<%= baseUrl + (locals.ogImage && !/\.svg$/.test(locals.ogImage) ? locals.ogImage : '/img/og-image.png') %>">
+<meta property="og:type" content="<%= locals.ogType || 'website' %>">
+<meta property="og:locale" content="<%= lang === 'bn' ? 'bn_BD' : 'en_US' %>">
+<meta name="theme-color" content="#D6246E">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/img/icons.svg" as="image" type="image/svg+xml">
+<link rel="stylesheet" href="/css/fonts.css?v=<%= assetV %>">
+<link rel="stylesheet" href="/css/main.css?v=<%= assetV %>">
+<%- include('partials/analytics') %>
+</head>
+<body class="lang-<%= lang %><%= locals.isHome ? ' is-home' : '' %>">
+<a class="skip-link" href="#main"><%= tt('Skip to content', 'মূল কনটেন্টে যান') %></a>
+<%- include('partials/header') %>
+<main id="main" class="site-main">
+<%- include('partials/flash') %>
+<%- body %>
+</main>
+<%- include('partials/footer') %>
+<%- include('partials/floating') %>
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
+<script type="application/json" id="ic-config"><%- JSON.stringify({
+  lang, csrf,
+  t: {
+    added: tt('Added to your cart', 'কার্টে যোগ হয়েছে'),
+    error: tt('Something went wrong. Please try again.', 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।'),
+    login: tt('Please log in to continue', 'চালিয়ে যেতে লগইন করুন'),
+    copied: tt('Copied!', 'কপি হয়েছে!'),
+    days: tt('Days', 'দিন'), hours: tt('Hrs', 'ঘণ্টা'), mins: tt('Min', 'মিনিট'), secs: tt('Sec', 'সেকেন্ড'),
+    noResults: tt('No products found', 'কোনো পণ্য পাওয়া যায়নি'),
+    allResults: tt('See all results', 'সব ফলাফল দেখুন'),
+    categories: tt('Categories', 'ক্যাটাগরি'),
+    choose: tt('Please choose an option', 'একটি অপশন নির্বাচন করুন'),
+    inStock: tt('In stock', 'স্টকে আছে'),
+    outOfStock: tt('Out of stock', 'স্টক শেষ'),
+    onlyLeft: tt('Only {n} left!', 'মাত্র {n}টি বাকি!'),
+    confirm: tt('Are you sure?', 'আপনি কি নিশ্চিত?'),
+    ended: tt('Ended', 'শেষ হয়েছে')
+  }
+}).replace(/</g, '\\u003c') %></script>
+<script src="/js/app.js?v=<%= assetV %>" defer></script>
+</body>
+</html>

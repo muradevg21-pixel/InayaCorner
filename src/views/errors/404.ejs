@@ -1,0 +1,10 @@
+<div class="container error-page">
+  <div class="error-code">404</div>
+  <h1><%= tt('Page not found', 'পেজটি পাওয়া যায়নি') %></h1>
+  <p class="muted"><%= tt('The page you are looking for may have moved or no longer exists.', 'আপনি যে পেজটি খুঁজছেন সেটি সরানো হয়েছে অথবা আর নেই।') %></p>
+  <form action="/search" method="get" class="error-search">
+    <input name="q" placeholder="<%= tt('Search products…', 'পণ্য খুঁজুন…') %>" maxlength="100" aria-label="<%= tt('Search', 'খুঁজুন') %>">
+    <button class="btn btn-primary" type="submit"><%- icon('search', 'i-sm') %></button>
+  </form>
+  <a class="btn btn-ghost" href="/"><%- icon('home', 'i-sm') %> <%= tt('Back to home', 'হোমে ফিরে যান') %></a>
+</div>

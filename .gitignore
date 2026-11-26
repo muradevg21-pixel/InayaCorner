@@ -1,0 +1,11 @@
+node_modules/
+data/
+uploads/
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Local files that are not part of the website
+*.exe
+/*.jpg

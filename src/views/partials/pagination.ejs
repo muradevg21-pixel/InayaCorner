@@ -1,0 +1,13 @@
+<% if (pg && pg.pages > 1) {
+  const cur = pg.page, last = pg.pages;
+  const nums = [];
+  for (let n = 1; n <= last; n++) { if (n === 1 || n === last || Math.abs(n - cur) <= 2) nums.push(n); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
+%>
+<nav class="pagination" aria-label="<%= tt('Pages', 'পৃষ্ঠা') %>">
+  <% if (cur > 1) { %><a href="<%= h.qs(query, { page: cur - 1 }) || '?' %>" rel="prev" aria-label="<%= tt('Previous', 'আগের') %>"><%- icon('chevron-left') %></a><% } %>
+  <% nums.forEach(function (n) { %>
+    <% if (n === '…') { %><span class="gap">…</span><% } else if (n === cur) { %><span class="current" aria-current="page"><%= digits(n) %></span><% } else { %><a href="<%= h.qs(query, { page: n }) %>"><%= digits(n) %></a><% } %>
+  <% }) %>
+  <% if (cur < last) { %><a href="<%= h.qs(query, { page: cur + 1 }) %>" rel="next" aria-label="<%= tt('Next', 'পরের') %>"><%- icon('chevron-right') %></a><% } %>
+</nav>
+<% } %>

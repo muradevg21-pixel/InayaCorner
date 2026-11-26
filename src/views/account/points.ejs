@@ -1,0 +1,40 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <h1 class="page-title"><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></h1>
+    <div class="points-hero">
+      <span class="points-icon"><%- icon('award') %></span>
+      <div>
+        <small><%= tt('Your balance', 'আপনার ব্যালেন্স') %></small>
+        <strong><%= digits(user.loyalty_points) %> <%= tt('points', 'পয়েন্ট') %></strong>
+        <span><%= tt('Worth', 'মূল্য') %> <%= money(user.loyalty_points * rules.value) %></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title"><%= tt('How it works', 'কীভাবে কাজ করে') %></h2>
+      <ul class="check-list">
+        <li><%- icon('check', 'i-sm') %> <%= tt(`Earn ${rules.per100} point(s) for every ৳100 you spend — added when your order is delivered.`, `প্রতি ৳১০০ কেনাকাটায় ${digits(rules.per100)} পয়েন্ট — অর্ডার ডেলিভারির পর যোগ হবে।`) %></li>
+        <li><%- icon('check', 'i-sm') %> <%= tt(`Each point is worth ${money(rules.value)} at checkout.`, `চেকআউটে প্রতি পয়েন্টের মূল্য ${money(rules.value)}।`) %></li>
+        <li><%- icon('check', 'i-sm') %> <%= tt(`Pay up to ${rules.maxPct}% of an order with points.`, `একটি অর্ডারের সর্বোচ্চ ${digits(rules.maxPct)}% পয়েন্ট দিয়ে পরিশোধ করা যাবে।`) %></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 class="card-title"><%= tt('History', 'ইতিহাস') %></h2>
+      <% if (!history.length) { %><p class="muted"><%= tt('No point activity yet.', 'এখনো কোনো পয়েন্টের লেনদেন নেই।') %></p><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><%= tt('Date', 'তারিখ') %></th><th><%= tt('Activity', 'বিবরণ') %></th><th><%= tt('Order', 'অর্ডার') %></th><th class="num"><%= tt('Points', 'পয়েন্ট') %></th></tr></thead>
+        <tbody>
+          <% history.forEach(function (r) { %>
+          <tr>
+            <td><%= date(r.created_at) %></td>
+            <td><%= reasons[r.reason] ? tt(reasons[r.reason][0], reasons[r.reason][1]) : r.reason %><% if (r.note) { %> <small class="muted">— <%= r.note %></small><% } %></td>
+            <td><% if (r.order_number) { %><a class="mono" href="/orders/<%= r.order_number %>"><%= r.order_number %></a><% } else { %>—<% } %></td>
+            <td class="num <%= r.points > 0 ? 'text-success' : 'text-danger' %>"><%= r.points > 0 ? '+' : '' %><%= digits(r.points) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+  </div>
+</div>

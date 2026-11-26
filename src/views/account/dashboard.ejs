@@ -1,0 +1,39 @@
+<div class="container account-layout">
+  <%- include('partials/account-nav') %>
+  <div class="account-main">
+    <div class="welcome-card">
+      <div>
+        <h1><%= tt(`Hello, ${user.name}!`, `হ্যালো, ${user.name}!`) %> 👋</h1>
+        <p><%= tt('Here is a quick look at your account.', 'আপনার অ্যাকাউন্টের এক নজরে তথ্য।') %></p>
+      </div>
+      <a class="btn btn-light" href="/shop"><%- icon('bag', 'i-sm') %> <%= tt('Shop now', 'কেনাকাটা করুন') %></a>
+    </div>
+    <div class="stat-grid">
+      <a class="stat" href="/account/orders"><span class="stat-icon"><%- icon('package') %></span><span><small><%= tt('Total orders', 'মোট অর্ডার') %></small><strong><%= digits(stats.orders) %></strong></span></a>
+      <a class="stat" href="/account/orders"><span class="stat-icon"><%- icon('truck') %></span><span><small><%= tt('In progress', 'চলমান') %></small><strong><%= digits(stats.active) %></strong></span></a>
+      <a class="stat" href="/account/wishlist"><span class="stat-icon"><%- icon('heart') %></span><span><small><%= tt('Wishlist', 'উইশলিস্ট') %></small><strong><%= digits(stats.wishlist) %></strong></span></a>
+      <a class="stat" href="/account/points"><span class="stat-icon"><%- icon('award') %></span><span><small><%= tt('Reward points', 'রিওয়ার্ড পয়েন্ট') %></small><strong><%= digits(stats.points) %></strong><em><%= tt('worth', 'মূল্য') %> <%= money(stats.points * pointValue) %></em></span></a>
+    </div>
+    <section class="card">
+      <div class="card-head"><h2 class="card-title"><%= tt('Recent orders', 'সাম্প্রতিক অর্ডার') %></h2><a class="link-more" href="/account/orders"><%= tt('View all', 'সব দেখুন') %></a></div>
+      <% if (!recent.length) { %>
+        <div class="empty-mini"><p><%= tt('You have not placed any orders yet.', 'আপনি এখনো কোনো অর্ডার করেননি।') %></p><a class="btn btn-primary btn-sm" href="/shop"><%= tt('Start shopping', 'কেনাকাটা শুরু করুন') %></a></div>
+      <% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><%= tt('Order', 'অর্ডার') %></th><th><%= tt('Date', 'তারিখ') %></th><th><%= tt('Total', 'মোট') %></th><th><%= tt('Status', 'অবস্থা') %></th><th></th></tr></thead>
+        <tbody>
+        <% recent.forEach(function (o) { %>
+          <tr>
+            <td class="mono"><%= o.order_number %></td>
+            <td><%= date(o.created_at) %></td>
+            <td><%= money(o.total) %></td>
+            <td><span class="status-pill status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+            <td><a class="btn btn-xs btn-light" href="/orders/<%= o.order_number %>"><%= tt('Details', 'বিস্তারিত') %></a></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </section>
+  </div>
+</div>

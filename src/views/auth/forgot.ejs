@@ -1,0 +1,20 @@
+<div class="container auth-wrap">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <span class="auth-icon"><%- icon('key') %></span>
+      <h1><%= tt('Forgot your password?', 'পাসওয়ার্ড ভুলে গেছেন?') %></h1>
+    </div>
+    <% if (locals.sent) { %>
+      <div class="alert alert-success"><%- icon('check-circle') %> <span><%= tt('If an account exists with that email, we have sent a password reset link. It is valid for 1 hour.', 'এই ইমেইলে কোনো অ্যাকাউন্ট থাকলে আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়েছি। লিংকটি ১ ঘণ্টা কার্যকর থাকবে।') %></span></div>
+      <a href="/login" class="btn btn-primary btn-block"><%= tt('Back to login', 'লগইনে ফিরে যান') %></a>
+    <% } else { %>
+      <p class="muted"><%= tt('Enter the email address on your account and we will send you a reset link.', 'আপনার অ্যাকাউন্টের ইমেইল দিন, আমরা রিসেট লিংক পাঠিয়ে দেব।') %></p>
+      <form method="post" action="/forgot-password" class="stack">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label for="f-email"><%= tt('Email', 'ইমেইল') %></label><input id="f-email" type="email" name="email" required maxlength="120" autocomplete="email"></div>
+        <button type="submit" class="btn btn-primary btn-block"><%= tt('Send reset link', 'রিসেট লিংক পাঠান') %></button>
+      </form>
+    <% } %>
+    <p class="auth-note muted small"><%- icon('whatsapp', 'i-xs') %> <%= tt('Registered with a mobile number only? Message us on WhatsApp and we will help you reset it.', 'শুধু মোবাইল নম্বর দিয়ে রেজিস্টার করেছেন? হোয়াটসঅ্যাপে মেসেজ দিন, আমরা রিসেট করে দেব।') %> <a href="<%= waNumberLink %>" target="_blank" rel="noopener"><%= s.whatsapp %></a></p>
+  </div>
+</div>

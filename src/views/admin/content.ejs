@@ -1,0 +1,40 @@
+<%
+  const pair = function (key, label, multi) { return { key, label, multi }; };
+  const groups = [
+    [tt('Customer support information', 'গ্রাহক সহায়তার তথ্য'), [
+      ['phone', tt('Phone', 'ফোন')], ['whatsapp', tt('WhatsApp number', 'হোয়াটসঅ্যাপ নম্বর')], ['email', tt('Support email', 'সাপোর্ট ইমেইল')],
+      ['facebook_url', tt('Facebook page URL (https://…)', 'ফেসবুক পেজের লিংক (https://…)')], ['messenger_url', tt('Messenger link (https://m.me/yourpage)', 'মেসেঞ্জার লিংক (https://m.me/yourpage)')],
+    ], [pair('address', tt('Address', 'ঠিকানা')), pair('support_hours', tt('Support hours', 'সাপোর্টের সময়'))]],
+    [tt('Header & homepage', 'হেডার ও হোমপেজ'), [], [
+      pair('tagline', tt('Tagline', 'ট্যাগলাইন')), pair('announcement', tt('Announcement bar', 'ঘোষণা বার')),
+      pair('brand_story_title', tt('Brand story title', 'ব্র্যান্ড স্টোরি শিরোনাম')), pair('brand_story_text', tt('Brand story text', 'ব্র্যান্ড স্টোরি লেখা'), true),
+      pair('newsletter_title', tt('Newsletter title', 'নিউজলেটার শিরোনাম')), pair('newsletter_text', tt('Newsletter text', 'নিউজলেটার লেখা')),
+    ]],
+    [tt('Footer & SEO', 'ফুটার ও এসইও'), [], [
+      pair('footer_about', tt('Footer “about” text', 'ফুটারের পরিচিতি'), true), pair('meta_description', tt('Search engine description', 'সার্চ ইঞ্জিন বিবরণ'), true),
+    ]],
+  ];
+%>
+<form method="post" action="/admin/content" class="stack-lg">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% groups.forEach(function (g) { %>
+  <section class="card">
+    <h2 class="card-title"><%= g[0] %></h2>
+    <% if (g[1].length) { %>
+    <div class="form-grid">
+      <% g[1].forEach(function (f) { %><div class="field"><label><%= f[1] %></label><input name="<%= f[0] %>" value="<%= values[f[0]] || '' %>" maxlength="300"></div><% }) %>
+    </div>
+    <% } %>
+    <div class="form-grid">
+      <% g[2].forEach(function (f) { %>
+        <% ['en', 'bn'].forEach(function (lg) { %>
+          <div class="field"><label><%= f.label %> (<%= lg === 'en' ? 'English' : 'বাংলা' %>)</label>
+            <% if (f.multi) { %><textarea name="<%= f.key + '_' + lg %>" rows="3" maxlength="2000"><%= values[f.key + '_' + lg] || '' %></textarea><% } else { %><input name="<%= f.key + '_' + lg %>" value="<%= values[f.key + '_' + lg] || '' %>" maxlength="500"><% } %>
+          </div>
+        <% }) %>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+  <div class="sticky-save"><button class="btn btn-primary btn-lg" type="submit"><%- icon('check', 'i-sm') %> <%= tt('Save website content', 'ওয়েবসাইট কনটেন্ট সংরক্ষণ করুন') %></button></div>
+</form>
